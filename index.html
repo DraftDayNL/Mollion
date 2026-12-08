@@ -43,6 +43,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 .btn:focus-visible,input:focus-visible,.tb{margin-left:auto;display:flex;gap:8px}.tb .snd{margin-left:0}.snd.ic{padding:8px 10px;display:flex;align-items:center;gap:6px}.snd.ic svg{flex:none}@media(max-width:480px){.snd.ic span{display:none}}
 .cbtns{display:flex;gap:8px;flex-wrap:wrap}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff!important;color:#1f1f1f!important;border-color:#fff!important}.gbtn svg{flex:none}
+.acct{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;color:var(--mut)}.acct b{color:var(--ink)}
 .snd:focus-visible{outline:3px solid #3a8dde;outline-offset:2px}
 .game{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,440px);gap:16px;padding:0 max(3vw,14px) 20px;height:calc(100dvh - 78px);min-height:600px}
 .stage{position:relative;border-radius:22px;overflow:hidden;background:#87c3e8;box-shadow:0 12px 34px rgba(0,0,0,.2)}
@@ -431,7 +433,7 @@ const qShort=q=>P[q].q.replace(/^Noem (een |iets )?/,'').replace(/^./,c=>c.toUpp
 const tcol=t=>t<0?'#4a4038':TC[t];
 
 function intro(){clearTimers();view='home';G=null;resetScene();dots();const done=load(),st=stats();
- panel.innerHTML=`<div class="hero"><p class="kick">Puzzel #${dayNo}</p><h2 class="title">Graaf dieper dan de rest.</h2><p class="lead">Zeven vragen, 25 seconden per vraag. Hoe zeldzamer je antwoord, hoe dieper je mol de polder in graaft.</p></div>
+ panel.innerHTML=`${PROF?'<div class="acct"><span>Ingelogd als <b>'+esc(NICK)+'</b></span><button class="btn ghost sm" id="acc">Account</button></div>':''}<div class="hero"><p class="kick">Puzzel #${dayNo}</p><h2 class="title">Graaf dieper dan de rest.</h2><p class="lead">Zeven vragen, 25 seconden per vraag. Hoe zeldzamer je antwoord, hoe dieper je mol de polder in graaft.</p></div>
  <div class="stats"><div><b>${st.streak}</b><span>${st.streak===1?'dag':'dagen'} op rij</span></div><div><b>${fmt(st.best)} m</b><span>beste dag</span></div><div><b>${st.played}</b><span>gespeeld</span></div></div>
  <button class="mode main" id="go"><span class="mi">${IC.dig}</span><span><b>${done?'Je uitslag van vandaag':'Speel de dagpuzzel'}</b><small>${done?fmt(done.total)+' m gegraven · morgen een nieuwe':'Iedereen krijgt vandaag dezelfde vragen'}</small></span><i aria-hidden="true">›</i></button>
  <button class="mode" id="on"><span class="mi on">${IC.ppl}</span><span><b>Online spelen</b><small>Maak een lobby of speel mee met vrienden</small></span><i aria-hidden="true">›</i></button>
@@ -440,7 +442,7 @@ function intro(){clearTimers();view='home';G=null;resetScene();dots();const done
  <button class="mode" id="pr"><span class="mi pr">${IC.tgt}</span><span><b>Oefenen</b><small>Willekeurige vragen, telt niet mee</small></span><i aria-hidden="true">›</i></button>
  <details class="how"><summary>Hoe diep kun je komen?</summary><div class="legend">${L.map(l=>`<div><i style="background:linear-gradient(${l.c[0]},${l.c[1]})"></i><b>${l.n}</b><span class="mut">${l.mol?'alleen voor antwoorden die bijna niemand geeft':l.f?'vanaf '+fmt(l.f)+' m':'aan de oppervlakte'}</span></div>`).join('')}</div></details>`;
  $('#go').onclick=()=>{ac();if(done){G={qs:pick(hashStr(today)),ans:done.ans,total:done.total,i:7,mode:'day'};placeAt(Math.max(0,...done.ans.map(a=>a.pts)));end()}else start('day')};
- $('#on').onclick=()=>{ac();onlineHome()};$('#rk').onclick=()=>{ac();queueStart()};$('#lb').onclick=()=>{ac();lbView('day')};$('#pr').onclick=()=>start('practice')}
+ $('#on').onclick=()=>{ac();onlineHome()};$('#rk').onclick=()=>{ac();queueStart()};$('#lb').onclick=()=>{ac();lbView('day')};$('#pr').onclick=()=>start('practice');if($('#acc'))$('#acc').onclick=()=>{ac();accountView()}}
 
 function start(mode,seed){ac();clearTimers();resetScene();G={qs:pick(seed!=null?seed:mode==='day'?hashStr(today):Math.random()*1e9|0),i:0,ans:[],total:0,mode};view='game';dots();ask()}
 
@@ -509,8 +511,9 @@ let RMS=null,roomTried=false,lobbyPeers=[],ROOM=null,ON=null,gamePeers=[];
 let NICK=String(ls.get('onap-nick')||('Mol'+(100+Math.floor(Math.random()*900))));
 const cleanNick=s=>String(s||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,16)||'Mol';
 const roomTimer=setTimeout(()=>{roomTried=true;if(view==='online')onlineHome()},15000);
+var PROF=null,AUTH=null,FBA=null;const ONSITE=!(window.claude&&typeof window.claude.use==='function');
 let PENDLOB=null;try{const q=new URLSearchParams(location.search).get('lobby');if(q&&/^[a-zA-Z]{4}$/.test(q)){PENDLOB=q.toUpperCase();history.replaceState(null,'',location.pathname)}}catch(e){}
-const gotRoom=r=>{RMS=r;roomTried=true;clearTimeout(roomTimer);if(r){r.onPeers(c=>{lobbyPeers=c.peers;if(view==='online')renderLobbyList()},()=>{})}if(view==='online')onlineHome();if(r&&PENDLOB){const c=PENDLOB;PENDLOB=null;joinLobby(c,false)}};
+const gotRoom=r=>{RMS=r;roomTried=true;clearTimeout(roomTimer);if(r){r.onPeers(c=>{lobbyPeers=c.peers;if(view==='online')renderLobbyList()},()=>{})}if(view==='online')onlineHome();if(r&&PENDLOB&&(!ONSITE||PROF)){const c=PENDLOB;PENDLOB=null;joinLobby(c,false)}};
 if(window.claude&&typeof window.claude.use==='function'){window.claude.use('room').then(gotRoom).catch(()=>{roomTried=true})}else gotRoom(peerRooms());
 function peerRooms(){
  let lib=null;const load=()=>lib||(lib=new Promise((ok,no)=>{if(window.Peer)return ok();const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=()=>ok();sc.onerror=()=>{lib=null;no()};document.head.appendChild(sc)}));
@@ -552,7 +555,7 @@ function onlineHome(){clearTimers();view='online';if(RMS&&RMS.wake)RMS.wake();co
  :st==='wait'?'<p class="mut">Verbinden…</p>'
  :'<p class="note">Online spelen werkt als je Mollion op claude.ai opent en de pagina met je vrienden deelt. In deze weergave lukt verbinden niet.</p>'}
  <button class="btn ghost" id="bk">Terug</button>`;
- const ni=$('#nick');ni.value=NICK;ni.oninput=()=>{NICK=cleanNick(ni.value);ls.set('onap-nick',NICK)};
+ const ni=$('#nick');ni.value=NICK;ni.oninput=()=>{NICK=cleanNick(ni.value);nickSaved()};
  $('#bk').onclick=intro;
  if(st==='ok'){$('#mk').onclick=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];joinLobby(c,true)};
   $('#jf').onsubmit=e=>{e.preventDefault();joinLobby($('#code').value,false)};renderLobbyList()}}
@@ -625,7 +628,7 @@ function onlineEnd(){if(!ON){intro();return}
 
 
 // ---------- Ranked, wachtrij en ranglijst ----------
-const PID=(()=>{let v=ls.get('onap-pid');if(typeof v!=='string'||!/^[a-z0-9]{8,24}$/.test(v)){v=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,20);ls.set('onap-pid',v)}return v})();
+let PID=(()=>{let v=ls.get('onap-pid');if(typeof v!=='string'||!/^[a-z0-9]{8,24}$/.test(v)){v=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,20);ls.set('onap-pid',v)}return v})();
 const RANKS=[[0,'Brons','#b0703a','#6e4120'],[150,'Zilver','#9aa4ae','#5d6670'],[300,'Goud','#e0a91e','#9a6c06'],[480,'Platinum','#3fb5a8','#1f6f68'],[690,'Diamond','#4a9fe0','#1e5a99'],[930,'Elite','#8b4fd8','#4c2289'],[1200,'Champion','#e0342f','#7a1010']];
 const rankOf=rp=>{let r=RANKS[0];for(const x of RANKS)if(rp>=x[0])r=x;return r};
 const rankIx=rp=>{let k=0;RANKS.forEach((x,i)=>{if(rp>=x[0])k=i});return k};
@@ -648,19 +651,22 @@ function emblem(i,sz,dv){const m=MET[i],id='em'+(embN++),k=m[2];
   +(i>=6?'<path d="M20 12 L22.5 2.5 L27.5 8.5 L32 1 L36.5 8.5 L41.5 2.5 L44 12 Z" fill="#ffd23f" stroke="#a3730a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="32" cy="8.8" r="1.6" fill="#ff5a48"/>':'')
   +(dv?'<g fill="'+m[0]+'" stroke="#2a1d14" stroke-width="1.2">'+[0,1,2].slice(0,dv).map(j=>'<path d="M'+(32+(j-(dv-1)/2)*9)+' 53.5 l3.2 3.2 -3.2 3.2 -3.2 -3.2z"/>').join('')+'</g>':'')
   +'</svg>'}
-const RK=()=>Object.assign({rp:0,w:0,l:0,d:0},ls.get('onap-rk')||{});
+const RK=()=>Object.assign({rp:0,w:0,l:0,d:0},PROF||ls.get('onap-rk')||{});
 const WIN=25,DRAW=5,LOSS=10;
 const rchip=rp=>{const i=rankIx(rp),o=DIVS[divIx(rp)];return'<span class="rchip" style="--m:'+MET[i][1]+'">'+emblem(i,22)+esc(divName(o))+'</span>'};
 const rankStrip=rp=>{const c=rankIx(rp);return'<div class="ranks">'+RANKS.map((x,i)=>'<div class="'+(i===c?'cur':'')+'">'+emblem(i,34)+'<span>'+esc(x[1])+'</span><small>'+x[0]+'</small></div>').join('')+'</div>'};
-function rankedResult(res,tot,opp){const r=RK();const d=res==='w'?WIN:res==='d'?DRAW:-Math.min(LOSS,r.rp);const before=r.rp;r.rp+=d;r[res]++;ls.set('onap-rk',r);
+function rankedResult(res,tot,opp){const r=RK();const d=res==='w'?WIN:res==='d'?DRAW:-Math.min(LOSS,r.rp);const before=r.rp;r.rp+=d;r[res]++;ls.set('onap-rk',r);if(PROF){PROF.rp=r.rp;PROF.w=r.w;PROF.l=r.l;PROF.d=r.d;saveProf()}
  fsAdd('mollion_ranked',PID+'_'+Date.now().toString(36),{pid:PID,nick:cleanNick(NICK),res,rp:r.rp,d,w:r.w,l:r.l,tot:Math.max(0,Math.round(tot||0)),opp:cleanNick(opp)}).catch(()=>{});
  return{res,d,before,rp:r.rp,up:divIx(r.rp)>divIx(before),down:divIx(r.rp)<divIx(before)}}
 
 const FSP='projects/'+FB_PROJECT+'/databases/(default)/documents',FSU='https://firestore.googleapis.com/v1/';
 const fsv=v=>typeof v==='number'?{integerValue:String(Math.round(v))}:{stringValue:String(v)};
 const fsr=f=>{const o={};for(const k in f||{}){const v=f[k];o[k]=v.integerValue!=null?+v.integerValue:v.doubleValue!=null?+v.doubleValue:v.stringValue!=null?v.stringValue:v.timestampValue?Date.parse(v.timestampValue):null}return o};
+async function authH(){const h={'Content-Type':'application/json'};if(AUTH&&AUTH.currentUser){try{h.Authorization='Bearer '+await AUTH.currentUser.getIdToken()}catch(e){}}return h}
+async function fsSet(col,id,obj){const fields={};for(const k in obj)fields[k]=fsv(obj[k]);
+ const r=await fetch(FSU+FSP+':commit',{method:'POST',headers:await authH(),body:JSON.stringify({writes:[{update:{name:FSP+'/'+col+'/'+id,fields},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}]}]})});if(!r.ok)throw new Error(String(r.status));return true}
 async function fsAdd(col,id,obj){const fields={};for(const k in obj)fields[k]=fsv(obj[k]);
- const r=await fetch(FSU+FSP+':commit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:FSP+'/'+col+'/'+id,fields},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]})});
+ const r=await fetch(FSU+FSP+':commit',{method:'POST',headers:await authH(),body:JSON.stringify({writes:[{update:{name:FSP+'/'+col+'/'+id,fields},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]})});
  if(!r.ok){const t=await r.text().catch(()=>'');throw new Error(/ALREADY_EXISTS|already exists/i.test(t)?'exists':String(r.status))}return true}
 async function fsQuery(q){const r=await fetch(FSU+FSP+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:q})});if(!r.ok)throw new Error(r.status);const j=await r.json();return j.filter(x=>x.document).map(x=>fsr(x.document.fields))}
 
@@ -672,7 +678,7 @@ async function queueStart(){clearTimers();view='queue';G=null;resetScene();dots(
  panel.innerHTML='<p class="kick">Ranked · 1 tegen 1</p><h2 class="q">Tegenstander zoeken…</h2><div class="search"><span class="spin"></span><span><span id="qn">Verbinden…</span><br><small class="mut" id="qr"></small></span></div>'
   +'<div class="field"><label for="nick">Je naam</label><input id="nick" maxlength="16" autocomplete="off"></div>'
   +'<p class="lead">Jij: '+rchip(r.rp)+' <b>'+r.rp+' punten</b> · '+r.w+' gewonnen, '+r.l+' verloren. Winnen levert +'+WIN+' op, verliezen kost '+LOSS+'.</p><button class="btn ghost" id="qc">Stoppen</button>';
- const ni=$('#nick');ni.value=NICK;ni.oninput=()=>{NICK=cleanNick(ni.value);ls.set('onap-nick',NICK);if(Q)Q.presence({nick:NICK}).catch(()=>{})};
+ const ni=$('#nick');ni.value=NICK;ni.oninput=()=>{NICK=cleanNick(ni.value);nickSaved();if(Q)Q.presence({nick:NICK}).catch(()=>{})};
  $('#qc').onclick=()=>{queueLeave();intro()};
  if(RMS.wake)RMS.wake();
  let q;try{q=await RMS.join('mol-queue')}catch(e){const el=$('#qn');if(el)el.textContent='Verbinden lukte niet. Probeer het opnieuw.';return}
@@ -709,9 +715,10 @@ function rankedBox(){const s=ON.scored;if(!s)return'<div class="rkbox" style="--
  return'<div class="rkbox" style="--a:'+r[3]+';--b:#1a120c;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center">'+emblem(rankIx(s.rp),64,cur.d)+'<div><div class="big">'+t+' '+(s.d>=0?'+':'')+s.d+' punten</div><div>'+(s.up?'Promotie! ':s.down?'Gedegradeerd naar ':'')+'<b>'+esc(divName(cur))+'</b> · '+s.rp+' punten'+(nx?' · nog '+(nx.min-s.rp)+' tot '+esc(divName(nx)):'')+'</div><div class="bar"><i style="width:'+pc+'%"></i></div></div></div>'}
 
 function lbBox(){const el=$('#lbx');if(!el||!G||G.mode!=='day'||G.ans.length<7)return;const k='onap-sub-'+today;
+ if(!PROF){el.innerHTML='<div class="lbb"><span>Speel op <a href="https://mollion.nl/" target="_blank" rel="noopener">mollion.nl</a> met je account om op de ranglijst te komen.</span></div>';return}
  if(ls.get(k)){el.innerHTML='<div class="lbb"><span>Je score staat op de ranglijst van vandaag.</span><button class="btn ghost sm" id="lbo">Bekijk de ranglijst</button></div>';$('#lbo').onclick=()=>lbView('day');return}
  el.innerHTML='<div class="lbb"><label for="ln">Zet je score op de ranglijst van vandaag</label><form class="row" id="lbf"><input id="ln" maxlength="16" autocomplete="off" aria-label="Je naam"><button class="btn sm">Plaatsen</button></form><div class="msg" id="lbm"></div></div>';
- const ln=$('#ln');ln.value=NICK;ln.oninput=()=>{NICK=cleanNick(ln.value);ls.set('onap-nick',NICK)};
+ const ln=$('#ln');ln.value=NICK;ln.oninput=()=>{NICK=cleanNick(ln.value);nickSaved()};
  $('#lbf').onsubmit=async e=>{e.preventDefault();const b=$('#lbf button');b.disabled=true;$('#lbm').textContent='Even plaatsen…';
   try{await fsAdd('mollion_daily',today+'_'+PID,{pid:PID,nick:cleanNick(NICK),day:today,tot:Math.round(G.total)});ls.set(k,1);lbView('day')}
   catch(err){if(err.message==='exists'){ls.set(k,1);lbBox()}else{b.disabled=false;$('#lbm').textContent='Plaatsen lukte niet. Probeer het zo nog eens.'}}}}
@@ -722,7 +729,7 @@ async function lbView(tab){clearTimers();view='lb';G=null;resetScene();dots();ta
  panel.querySelectorAll('.tab').forEach(b=>b.onclick=()=>lbView(b.dataset.t));$('#bk').onclick=intro;
  let rows;try{
   if(tab==='day'){rows=await fsQuery({from:[{collectionId:'mollion_daily'}],where:{fieldFilter:{field:{fieldPath:'day'},op:'EQUAL',value:{stringValue:today}}},limit:2000});rows.sort((a,b)=>(b.tot||0)-(a.tot||0)||(a.t||0)-(b.t||0))}
-  else{const all=await fsQuery({from:[{collectionId:'mollion_ranked'}],orderBy:[{field:{fieldPath:'t'},direction:'DESCENDING'}],limit:2000});const by=new Map();all.forEach(r=>{if(r.pid&&!by.has(r.pid))by.set(r.pid,r)});rows=[...by.values()].sort((a,b)=>(b.rp||0)-(a.rp||0))}
+  else{rows=await fsQuery({from:[{collectionId:'mollion_users'}],orderBy:[{field:{fieldPath:'rp'},direction:'DESCENDING'}],limit:500})}
  }catch(e){rows=null}
  const el=$('#lbl');if(view!=='lb'||!el)return;
  if(!rows){el.innerHTML='<p class="note">De ranglijst kon niet laden. Op mollion.nl werkt hij wel.</p>';return}
@@ -731,7 +738,44 @@ async function lbView(tab){clearTimers();view='lb';G=null;resetScene();dots();ta
  const row=(r,i)=>{const rp=+r.rp||0,ix=rankIx(rp);return'<div class="lbrow'+(r.pid===PID?' me':'')+(i<3?' t'+(i+1):'')+'"><span class="p">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</span>'+(tab==='rk'?emblem(ix,36,DIVS[divIx(rp)].d):'<span></span>')+'<span class="n">'+esc(cleanNick(r.nick))+(r.pid===PID?' <small style="display:inline;color:var(--acc)">(jij)</small>':'')+(tab==='rk'?'<small>'+esc(rname(rp))+' · '+(+r.w||0)+' gewonnen · '+(+r.l||0)+' verloren</small>':'')+'</span><span class="sc">'+(tab==='day'?fmt(+r.tot||0)+' m':rp+'<small>punten</small>')+'</span></div>'};
  el.innerHTML=(tab==='rk'?rankStrip(RK().rp):'')+'<div class="plist">'+show.map(row).join('')+(mi>=50?'<p class="mut" style="text-align:center">…</p>'+row(rows[mi],mi):'')+'</div>'}
 
-intro();if(PENDLOB)onlineHome();
+const FBCFG={apiKey:'AIzaSyDGckznZ5KHqtJyvly0RJm2H8xWFRi2aCI',authDomain:'mollion-nl.firebaseapp.com',projectId:'mollion-nl',appId:'1:362824355861:web:d5ca17bdfe9281e0e17e1c'};
+const GICON='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+function saveProf(){if(!PROF||!AUTH||!AUTH.currentUser)return Promise.resolve();return fsSet('mollion_users',PROF.pid,{pid:PROF.pid,nick:cleanNick(PROF.nick),rp:PROF.rp|0,w:PROF.w|0,l:PROF.l|0,d:PROF.d|0}).catch(()=>{})}
+function nickSaved(){ls.set('onap-nick',NICK);if(PROF&&PROF.nick!==NICK){PROF.nick=NICK;clearTimeout(nickSaved.t);nickSaved.t=setTimeout(saveProf,1200)}}
+async function gotUser(u){PID=u.uid;let p=null;
+ try{const r=await fetch(FSU+FSP+'/mollion_users/'+u.uid);if(r.ok){const j=await r.json();p=fsr(j.fields)}}catch(e){}
+ const isNew=!p||p.rp==null;
+ if(isNew){const loc=ls.get('onap-rk')||{},nm=ls.get('onap-nick')||String(u.displayName||'').split(' ')[0];p={nick:nm,rp:Math.min(1500,Math.max(0,+loc.rp||0)),w:+loc.w||0,l:+loc.l||0,d:+loc.d||0}}
+ PROF={pid:u.uid,nick:cleanNick(p.nick),rp:+p.rp||0,w:+p.w||0,l:+p.l||0,d:+p.d||0};NICK=PROF.nick;ls.set('onap-nick',NICK);
+ if(isNew)await saveProf()}
+function accountView(){clearTimers();view='account';G=null;resetScene();dots();const r=RK(),u=AUTH&&AUTH.currentUser;
+ panel.innerHTML='<p class="kick">Account</p><h2 class="q">Jouw Mollion</h2>'
+  +'<div class="rkbox" style="display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin-bottom:16px">'+emblem(rankIx(r.rp),56,DIVS[divIx(r.rp)].d)+'<div><b>'+esc(rname(r.rp))+'</b> · '+r.rp+' punten<br><small class="mut">'+r.w+' gewonnen · '+r.l+' verloren · '+r.d+' gelijk</small></div></div>'
+  +'<form id="af"><div class="field"><label for="an">Spelersnaam</label><input id="an" maxlength="16" autocomplete="off"></div><button class="btn">Naam opslaan</button></form><div class="msg" id="am" role="status"></div>'
+  +(u&&u.email?'<p class="mut" style="font-size:13px">Ingelogd met Google als '+esc(u.email)+'</p>':'')
+  +'<button class="btn ghost" id="alo">Uitloggen</button><button class="btn ghost" id="bk">Terug</button>';
+ const an=$('#an');an.value=NICK;$('#bk').onclick=intro;$('#alo').onclick=()=>{ac();FBA.signOut(AUTH)};
+ $('#af').onsubmit=async e=>{e.preventDefault();const v=cleanNick(an.value);if(!an.value.trim()){$('#am').textContent='Vul een naam in.';return}
+  const b=$('#af button');b.disabled=true;$('#am').textContent='Opslaan…';NICK=v;an.value=v;ls.set('onap-nick',NICK);
+  if(PROF){PROF.nick=v;clearTimeout(nickSaved.t);try{await fsSet('mollion_users',PROF.pid,{pid:PROF.pid,nick:v,rp:PROF.rp|0,w:PROF.w|0,l:PROF.l|0,d:PROF.d|0});$('#am').textContent='Opgeslagen! Je heet nu '+v+'.'}catch(err){$('#am').textContent='Opslaan lukte niet. Probeer het nog eens.'}}
+  b.disabled=false}}
+function startApp(){intro();if(PENDLOB){if(RMS){const c=PENDLOB;PENDLOB=null;joinLobby(c,false)}else onlineHome()}}
+function loginView(st){clearTimers();view='login';G=null;resetScene();dots();
+ panel.innerHTML='<div class="hero"><p class="kick">Welkom bij Mollion</p><h2 class="title">Log in en graaf mee.</h2><p class="lead">Met een account bewaar je je ranked-punten, je naam en je plek op de ranglijst, op elk apparaat.</p></div>'
+  +(st==='wait'?'<p class="mut">Even laden…</p>':st==='err'?'<p class="note">Inloggen kon niet laden. Controleer je internet en herlaad de pagina.</p>'
+  :'<button class="btn gbtn" id="gin">'+GICON+'<span>Inloggen met Google</span></button><div class="msg" id="lgm"></div><p class="mut" style="font-size:13px;margin-top:14px">We gebruiken je Google-naam alleen als startnaam. Je spelersnaam kun je daarna zelf aanpassen.</p>');
+ const b=$('#gin');if(!b)return;
+ b.onclick=async()=>{ac();b.disabled=true;$('#lgm').textContent='';const pv=new FBA.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
+  try{await FBA.signInWithPopup(AUTH,pv)}catch(e){b.disabled=false;const c=(e&&e.code)||'';
+   if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{await FBA.signInWithRedirect(AUTH,pv)}catch(e2){$('#lgm').textContent='Inloggen lukte niet. Probeer het nog eens.'}}
+   else if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request')$('#lgm').textContent='Inloggen lukte niet ('+c+'). Probeer het nog eens.'}}}
+async function boot(){if(!ONSITE){startApp();return}
+ loginView('wait');
+ try{const V='https://www.gstatic.com/firebasejs/10.12.2/';const app=await import(V+'firebase-app.js');FBA=await import(V+'firebase-auth.js');
+  AUTH=FBA.getAuth(app.initializeApp(FBCFG));
+  FBA.onAuthStateChanged(AUTH,async u=>{if(u){await gotUser(u);if(view==='login')startApp()}else{PROF=null;loginView()}});
+ }catch(e){loginView('err')}}
+boot();
 }
 </script>
 </body>
