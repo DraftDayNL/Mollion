@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mollion</title>
 <meta name="description" content="Mollion: de dagelijkse Nederlandse puzzel waarin zeldzame antwoorden winnen. Hoe zeldzamer je antwoord, hoe dieper de mol graaft. Speel alleen of online met vrienden.">
-<link rel="canonical" href="https://draftdaynl.github.io/Mollion/">
+<link rel="canonical" href="https://mollion.nl/">
 <meta name="theme-color" content="#f08a24">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,8 +14,8 @@
 <meta property="og:site_name" content="Mollion">
 <meta property="og:title" content="Mollion – graaf dieper dan de rest">
 <meta property="og:description" content="Mollion: de dagelijkse Nederlandse puzzel waarin zeldzame antwoorden winnen. Hoe zeldzamer je antwoord, hoe dieper de mol graaft. Speel alleen of online met vrienden.">
-<meta property="og:url" content="https://draftdaynl.github.io/Mollion/">
-<meta property="og:image" content="https://draftdaynl.github.io/Mollion/og-image.png">
+<meta property="og:url" content="https://mollion.nl/">
+<meta property="og:image" content="https://mollion.nl/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -636,7 +636,7 @@ async function fsQuery(q){const r=await fetch(FSU+FSP+':runQuery',{method:'POST'
 // wachtrij: de twee langst wachtenden worden gekoppeld; de oudste maakt de lobby en nodigt de ander uit
 let Q=null,QS=null;
 async function queueStart(){clearTimers();view='queue';G=null;resetScene();dots();
- if(!RMS){panel.innerHTML='<p class="kick">Ranked</p><h2 class="q">Tegenstander zoeken</h2><p class="note">'+(roomTried?'Online spelen lukt hier niet. Open Mollion op draftdaynl.github.io/Mollion.':'Verbinden…')+'</p><button class="btn ghost" id="qc">Terug</button>';$('#qc').onclick=intro;if(!roomTried)setTimeout(()=>{if(view==='queue'&&!Q)queueStart()},1500);return}
+ if(!RMS){panel.innerHTML='<p class="kick">Ranked</p><h2 class="q">Tegenstander zoeken</h2><p class="note">'+(roomTried?'Online spelen lukt hier niet. Open Mollion op mollion.nl.':'Verbinden…')+'</p><button class="btn ghost" id="qc">Terug</button>';$('#qc').onclick=intro;if(!roomTried)setTimeout(()=>{if(view==='queue'&&!Q)queueStart()},1500);return}
  const r=RK(),rk=rankOf(r.rp);QS={since:Date.now(),t0:Date.now(),off:null};
  panel.innerHTML='<p class="kick">Ranked · 1 tegen 1</p><h2 class="q">Tegenstander zoeken…</h2><div class="search"><span class="spin"></span><span><span id="qn">Verbinden…</span><br><small class="mut" id="qr"></small></span></div>'
   +'<div class="field"><label for="nick">Je naam</label><input id="nick" maxlength="16" autocomplete="off"></div>'
@@ -694,7 +694,7 @@ async function lbView(tab){clearTimers();view='lb';G=null;resetScene();dots();ta
   else{const all=await fsQuery({from:[{collectionId:'mollion_ranked'}],orderBy:[{field:{fieldPath:'t'},direction:'DESCENDING'}],limit:2000});const by=new Map();all.forEach(r=>{if(r.pid&&!by.has(r.pid))by.set(r.pid,r)});rows=[...by.values()].sort((a,b)=>(b.rp||0)-(a.rp||0))}
  }catch(e){rows=null}
  const el=$('#lbl');if(view!=='lb'||!el)return;
- if(!rows){el.innerHTML='<p class="note">De ranglijst kon niet laden. Op draftdaynl.github.io/Mollion werkt hij wel.</p>';return}
+ if(!rows){el.innerHTML='<p class="note">De ranglijst kon niet laden. Op mollion.nl werkt hij wel.</p>';return}
  if(!rows.length){el.innerHTML=(tab==='rk'?rankStrip(RK().rp):'')+'<p class="mut">'+(tab==='day'?'Nog niemand op de lijst vandaag. Speel de dagpuzzel en word de eerste!':'Nog geen ranked potjes gespeeld.')+'</p>';return}
  const mi=rows.findIndex(r=>r.pid===PID);const show=rows.slice(0,50);
  const row=(r,i)=>{const rp=+r.rp||0,ix=rankIx(rp);return'<div class="lbrow'+(r.pid===PID?' me':'')+(i<3?' t'+(i+1):'')+'"><span class="p">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</span>'+(tab==='rk'?emblem(ix,36,DIVS[divIx(rp)].d):'<span></span>')+'<span class="n">'+esc(cleanNick(r.nick))+(r.pid===PID?' <small style="display:inline;color:var(--acc)">(jij)</small>':'')+(tab==='rk'?'<small>'+esc(rname(rp))+' · '+(+r.w||0)+' gewonnen · '+(+r.l||0)+' verloren</small>':'')+'</span><span class="sc">'+(tab==='day'?fmt(+r.tot||0)+' m':rp+'<small>punten</small>')+'</span></div>'};
