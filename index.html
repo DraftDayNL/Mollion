@@ -560,7 +560,7 @@ function onlineEnd(){if(!ON){intro();return}
 
 // ---------- Ranked, wachtrij en ranglijst ----------
 const PID=(()=>{let v=ls.get('onap-pid');if(typeof v!=='string'||!/^[a-z0-9]{8,24}$/.test(v)){v=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,20);ls.set('onap-pid',v)}return v})();
-const RANKS=[[0,'Regenworm','#9a7552','#5e4430'],[100,'Molletje','#c27b35','#7a4a1c'],[250,'Graver','#e08a1e','#a3560a'],[450,'Tunnelbouwer','#2f7fd1','#1b4f8a'],[700,'Polderbaas','#2e9e5b','#17663a'],[1000,'Diamantmol','#36a9cf','#1c6d8a'],[1500,'One in a Mollion','#d6336c','#7a1240']];
+const RANKS=[[0,'Brons','#b0703a','#6e4120'],[100,'Zilver','#9aa4ae','#5d6670'],[250,'Goud','#e0a91e','#9a6c06'],[450,'Platinum','#3fb5a8','#1f6f68'],[700,'Diamond','#4a9fe0','#1e5a99'],[1000,'Elite','#8b4fd8','#4c2289'],[1500,'Champion','#e0342f','#7a1010']];
 const rankOf=rp=>{let r=RANKS[0];for(const x of RANKS)if(rp>=x[0])r=x;return r};
 const RK=()=>Object.assign({rp:0,w:0,l:0,d:0},ls.get('onap-rk')||{});
 const WIN=25,DRAW=5,LOSS=10;
