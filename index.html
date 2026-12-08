@@ -191,7 +191,14 @@ details.how summary{cursor:pointer;font-weight:800;padding:6px 0}
 .lbb .row input{min-width:0}
 @media(max-width:820px){.game{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}.stage{height:min(54vh,480px);min-height:300px}.panel{overflow:visible}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
-</style></head><body>
+</style>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
+gtag('js',new Date());</script>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4108937557677108" crossorigin="anonymous"></script>
+<style>#adw{max-width:760px;margin:14px auto 0;padding:0 12px;text-align:center}#adw:empty{display:none}#adw small{display:block;font-size:11px;color:#9a8a78;margin-bottom:4px}.sitefoot{text-align:center;font-size:13px;padding:18px 12px 28px}.sitefoot a{color:#9a8a78}</style>
+</head><body>
 <header class="top">
   <div class="logo" id="home" role="button" tabindex="0" title="Naar het menu" aria-label="Mollion, naar het menu"><svg width="40" height="40" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#f08a24" stroke="#5a3a22" stroke-width="6"/><ellipse cx="60" cy="72" rx="37" ry="33" fill="#4a3426"/><path d="M25 52 Q60 12 95 52 Z" fill="#ffcf3a" stroke="#5a3a22" stroke-width="4"/><circle cx="60" cy="36" r="9" fill="#fffbe0" stroke="#5a3a22" stroke-width="3"/><circle cx="47" cy="68" r="5" fill="#fff"/><circle cx="73" cy="68" r="5" fill="#fff"/><circle cx="47" cy="68" r="2.6" fill="#1d120b"/><circle cx="73" cy="68" r="2.6" fill="#1d120b"/><ellipse cx="60" cy="82" rx="10" ry="7" fill="#ff8fa3"/><rect x="53" y="89" width="6" height="7" fill="#fff"/><rect x="61" y="89" width="6" height="7" fill="#fff"/></svg>
   <div><h1>Mollion</h1><small id="sub">Dagelijkse graafpuzzel</small></div></div>
@@ -206,6 +213,8 @@ details.how summary{cursor:pointer;font-weight:800;padding:6px 0}
   </section>
   <section class="panel" id="panel" aria-live="polite"></section>
 </main>
+<div id="adw"></div>
+<footer class="sitefoot"><a href="privacy.html">Privacy &amp; cookies</a></footer>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -469,7 +478,8 @@ function intro(){clearTimers();view='home';G=null;resetScene();dots();const done
  $('#go').onclick=()=>{ac();if(done){G={qs:pick(hashStr(today)),ans:done.ans,total:done.total,i:7,mode:'day'};placeAt(Math.max(0,...done.ans.map(a=>a.pts)));end()}else start('day')};
  $('#on').onclick=()=>{ac();onlineHome()};$('#rk').onclick=()=>{ac();queueStart()};$('#lb').onclick=()=>{ac();lbView('day')};$('#pr').onclick=()=>start('practice');if($('#acc'))$('#acc').onclick=()=>{ac();accountView()}}
 
-function start(mode,seed){ac();clearTimers();resetScene();G={qs:pick(seed!=null?seed:mode==='day'?hashStr(today):Math.random()*1e9|0),i:0,ans:[],total:0,mode};view='game';dots();ask()}
+function track(n,p){try{if(window.gtag)gtag('event',n,p||{})}catch(e){}}
+function start(mode,seed){ac();track('game_start',{mode});clearTimers();resetScene();G={qs:pick(seed!=null?seed:mode==='day'?hashStr(today):Math.random()*1e9|0),i:0,ans:[],total:0,mode};view='game';dots();ask()}
 
 function ask(){const p=P[G.qs[G.i]];resetScene();dots();
  panel.innerHTML=`<p class="kick">Vraag ${G.i+1} van 7${G.mode==='practice'?' · oefenronde':G.mode==='online'?' · lobby '+esc(ON?ON.code:''):''}</p><h2 class="q">${esc(p.q)}</h2><div class="timer" id="tm"><b></b></div>
@@ -516,7 +526,7 @@ async function shareLink(btn,url,title,text){const old=btn.innerHTML;const done=
  document.getElementById('shr').onclick=e=>shareLink(e.currentTarget,SITE,'Mollion','Speel Mollion: hoe zeldzamer je antwoord, hoe dieper je mol graaft!')})();
 function countUp(el,v){const t0=performance.now();const up=()=>{if(!el.isConnected)return;const p=RM?1:Math.min(1,(performance.now()-t0)/1300);el.textContent=fmt(v*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(up)};up()}
 
-function end(){clearTimers();view='end';dots();const d=G.total,ans=G.ans,best=ans.filter(a=>a.a).sort((a,b)=>b.pts-a.pts)[0],Ld=L[li(best?best.pts:0)];
+function end(){clearTimers();view='end';dots();track('game_end',{mode:G.mode,score:Math.round(G.total)});const d=G.total,ans=G.ans,best=ans.filter(a=>a.a).sort((a,b)=>b.pts-a.pts)[0],Ld=L[li(best?best.pts:0)];
  const lab=G.mode==='practice'?'Oefenronde':'Puzzel #'+dayNo;
  const rare=ans.filter(a=>a.t>=2).length,hit=ans.filter(a=>a.a).length,mol=ans.filter(a=>a.t===4).length;
  const share=`Mollion ${G.mode==='practice'?'oefenronde':'#'+dayNo}\n${ans.map(a=>a.t<0?'⬛':TE[a.t]).join('')}\n${fmt(d)} m gegraven${mol?`\n💎 ${mol}× One in a Mollion`:''}`;
@@ -644,7 +654,7 @@ function onlineEnd(){if(!ON){intro();return}
  if(ON.ranked&&!ON.scored&&G&&G.ans.length>=7){const o=ps.find(p=>!p.sameTab);
   if(o&&all){const a=G.total,b=+o.presence.tot||0;ON.scored=rankedResult(a>b?'w':a<b?'l':'d',a,pnick(o))}
   else if(!o&&ON.opp){ON.scored=rankedResult('w',G.total,ON.opp);ON.scored.forfeit=1}}
- const sig=JSON.stringify([ON.host,ON.scored?1:0,ps.map(p=>[p.peer,p.presence.ph,p.presence.tot,p.presence.i,p.presence.nick])]);if(view==='oend'&&sig===ON.endSig)return;ON.endSig=sig;clearTimers();view='oend';
+ const sig=JSON.stringify([ON.host,ON.scored?1:0,ps.map(p=>[p.peer,p.presence.ph,p.presence.tot,p.presence.i,p.presence.nick])]);if(view==='oend'&&sig===ON.endSig)return;ON.endSig=sig;clearTimers();view='oend';track('online_end',{ranked:!!(ON&&ON.ranked)});
  const meI=ps.findIndex(p=>p.sameTab);
  panel.innerHTML=`<div class="rescard" style="--a:#3a2a6a;--b:#14102a"><p class="kick2">Lobby ${esc(ON.code)} · ronde ${ON.round}</p><div class="total"><span id="tc">${G?fmt(G.total):0}</span> m</div><p>${all?(meI===0?'Jij hebt het diepst gegraven!':'Plek '+(meI+1)+' van '+ps.length):'Wachten op de anderen…'}</p>${G?divesHtml(G.ans):''}</div>
  ${ON.ranked?rankedBox():''}<div class="bars podium"><h3>${all?'Eindstand':'Tussenstand'}</h3>${ps.map((p,i)=>`<div class="pl${p.sameTab?' me':''}"><span><span class="medal m${i+1}">${i+1}</span>${esc(pnick(p))}${p.sameTab?' <small>(jij)</small>':''}</span><small>${p.presence.ph==='done'?'<b>'+fmt(+p.presence.tot||0)+' m</b>':'graaft nog · vraag '+Math.min(7,(+p.presence.i||0)+1)+'/7'}</small></div>`).join('')}</div>
