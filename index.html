@@ -389,7 +389,7 @@ function intro(){clearTimers();view='home';G=null;resetScene();dots();const done
  <div class="stats"><div><b>${st.streak}</b><span>${st.streak===1?'dag':'dagen'} op rij</span></div><div><b>${fmt(st.best)} m</b><span>beste dag</span></div><div><b>${st.played}</b><span>gespeeld</span></div></div>
  <button class="mode main" id="go"><span class="mi">${IC.dig}</span><span><b>${done?'Je uitslag van vandaag':'Speel de dagpuzzel'}</b><small>${done?fmt(done.total)+' m gegraven · morgen een nieuwe':'Iedereen krijgt vandaag dezelfde vragen'}</small></span><i aria-hidden="true">›</i></button>
  <button class="mode" id="on"><span class="mi on">${IC.ppl}</span><span><b>Online spelen</b><small>Maak een lobby of speel mee met vrienden</small></span><i aria-hidden="true">›</i></button>
- <button class="mode" id="rk"><span class="mi rk">${emblem(rankIx(RK().rp),40)}</span><span><b>Willekeurige tegenstander</b><small>Ranked 1 tegen 1 · ${rankOf(RK().rp)[1]} · ${RK().rp} punten</small></span><i aria-hidden="true">›</i></button>
+ <button class="mode" id="rk"><span class="mi rk">${emblem(rankIx(RK().rp),40,DIVS[divIx(RK().rp)].d)}</span><span><b>Willekeurige tegenstander</b><small>Ranked 1 tegen 1 · ${rname(RK().rp)} · ${RK().rp} punten</small></span><i aria-hidden="true">›</i></button>
  <button class="mode" id="lb"><span class="mi lb">${IC.cup}</span><span><b>Ranglijst</b><small>Beste scores van vandaag en de ranked top</small></span><i aria-hidden="true">›</i></button>
  <button class="mode" id="pr"><span class="mi pr">${IC.tgt}</span><span><b>Oefenen</b><small>Willekeurige vragen, telt niet mee</small></span><i aria-hidden="true">›</i></button>
  <details class="how"><summary>Hoe diep kun je komen?</summary><div class="legend">${L.map(l=>`<div><i style="background:linear-gradient(${l.c[0]},${l.c[1]})"></i><b>${l.n}</b><span class="mut">${l.mol?'alleen voor antwoorden die bijna niemand geeft':l.f?'vanaf '+fmt(l.f)+' m':'aan de oppervlakte'}</span></div>`).join('')}</div></details>`;
@@ -568,12 +568,16 @@ function onlineEnd(){if(!ON){intro();return}
 
 // ---------- Ranked, wachtrij en ranglijst ----------
 const PID=(()=>{let v=ls.get('onap-pid');if(typeof v!=='string'||!/^[a-z0-9]{8,24}$/.test(v)){v=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,20);ls.set('onap-pid',v)}return v})();
-const RANKS=[[0,'Brons','#b0703a','#6e4120'],[100,'Zilver','#9aa4ae','#5d6670'],[250,'Goud','#e0a91e','#9a6c06'],[450,'Platinum','#3fb5a8','#1f6f68'],[700,'Diamond','#4a9fe0','#1e5a99'],[1000,'Elite','#8b4fd8','#4c2289'],[1500,'Champion','#e0342f','#7a1010']];
+const RANKS=[[0,'Brons','#b0703a','#6e4120'],[150,'Zilver','#9aa4ae','#5d6670'],[300,'Goud','#e0a91e','#9a6c06'],[480,'Platinum','#3fb5a8','#1f6f68'],[690,'Diamond','#4a9fe0','#1e5a99'],[930,'Elite','#8b4fd8','#4c2289'],[1200,'Champion','#e0342f','#7a1010']];
 const rankOf=rp=>{let r=RANKS[0];for(const x of RANKS)if(rp>=x[0])r=x;return r};
 const rankIx=rp=>{let k=0;RANKS.forEach((x,i)=>{if(rp>=x[0])k=i});return k};
+const DIVS=[];RANKS.forEach((x,i)=>{const nx=RANKS[i+1];if(!nx){DIVS.push({t:i,d:0,min:x[0]});return}const w=(nx[0]-x[0])/3;for(let k=0;k<3;k++)DIVS.push({t:i,d:k+1,min:Math.round(x[0]+k*w)})});
+const divIx=rp=>{let k=0;DIVS.forEach((x,i)=>{if(rp>=x.min)k=i});return k};
+const divName=o=>RANKS[o.t][1]+(o.d?' '+o.d:'');
+const rname=rp=>divName(DIVS[divIx(rp)]);
 const MET=[['#f3b98a','#cd7f32','#7a4416'],['#ffffff','#bcc5cf','#66717d'],['#fff3b0','#f2c230','#a3730a'],['#effffc','#9fe0d8','#3f8c84'],['#e8f9ff','#74cdfc','#2373b5'],['#f3e6ff','#b47fff','#5a27a6'],['#ffe4dc','#ff5a48','#991410']];
 let embN=0;
-function emblem(i,sz){const m=MET[i],id='em'+(embN++),k=m[2];
+function emblem(i,sz,dv){const m=MET[i],id='em'+(embN++),k=m[2];
  const leaves=side=>[[9,50,-35],[6,43,-55],[5,35,-75],[6,27,-95]].map(([x,y,r])=>'<ellipse cx="'+(side?64-x:x)+'" cy="'+y+'" rx="3.4" ry="1.7" transform="rotate('+(side?-r:r)+' '+(side?64-x:x)+' '+y+')"/>').join('');
  return '<svg class="emb" width="'+sz+'" height="'+sz+'" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+m[0]+'"/><stop offset=".55" stop-color="'+m[1]+'"/><stop offset="1" stop-color="'+m[2]+'"/></linearGradient></defs>'
   +(i>=5?'<g fill="#8fd05a" stroke="#3d6b22" stroke-width=".7">'+leaves(0)+leaves(1)+'</g>':'')
@@ -584,14 +588,15 @@ function emblem(i,sz){const m=MET[i],id='em'+(embN++),k=m[2];
   +'<circle cx="26" cy="38.5" r="2.5" fill="#1d120b"/><circle cx="38" cy="38.5" r="2.5" fill="#1d120b"/><circle cx="26.8" cy="37.6" r=".85" fill="#fff"/><circle cx="38.8" cy="37.6" r=".85" fill="#fff"/>'
   +'<ellipse cx="32" cy="45.3" rx="4.6" ry="3.2" fill="#ff9fb0" stroke="'+k+'" stroke-width=".8"/><rect x="29.2" y="48.6" width="2.5" height="3.3" rx=".4" fill="#fff"/><rect x="32.3" y="48.6" width="2.5" height="3.3" rx=".4" fill="#fff"/>'
   +(i>=6?'<path d="M20 12 L22.5 2.5 L27.5 8.5 L32 1 L36.5 8.5 L41.5 2.5 L44 12 Z" fill="#ffd23f" stroke="#a3730a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="32" cy="8.8" r="1.6" fill="#ff5a48"/>':'')
+  +(dv?'<g fill="'+m[0]+'" stroke="#2a1d14" stroke-width="1.2">'+[0,1,2].slice(0,dv).map(j=>'<path d="M'+(32+(j-(dv-1)/2)*9)+' 53.5 l3.2 3.2 -3.2 3.2 -3.2 -3.2z"/>').join('')+'</g>':'')
   +'</svg>'}
 const RK=()=>Object.assign({rp:0,w:0,l:0,d:0},ls.get('onap-rk')||{});
 const WIN=25,DRAW=5,LOSS=10;
-const rchip=rp=>{const i=rankIx(rp);return'<span class="rchip" style="--m:'+MET[i][1]+'">'+emblem(i,22)+esc(RANKS[i][1])+'</span>'};
+const rchip=rp=>{const i=rankIx(rp),o=DIVS[divIx(rp)];return'<span class="rchip" style="--m:'+MET[i][1]+'">'+emblem(i,22)+esc(divName(o))+'</span>'};
 const rankStrip=rp=>{const c=rankIx(rp);return'<div class="ranks">'+RANKS.map((x,i)=>'<div class="'+(i===c?'cur':'')+'">'+emblem(i,34)+'<span>'+esc(x[1])+'</span><small>'+x[0]+'</small></div>').join('')+'</div>'};
 function rankedResult(res,tot,opp){const r=RK();const d=res==='w'?WIN:res==='d'?DRAW:-Math.min(LOSS,r.rp);const before=r.rp;r.rp+=d;r[res]++;ls.set('onap-rk',r);
  fsAdd('mollion_ranked',PID+'_'+Date.now().toString(36),{pid:PID,nick:cleanNick(NICK),res,rp:r.rp,d,w:r.w,l:r.l,tot:Math.max(0,Math.round(tot||0)),opp:cleanNick(opp)}).catch(()=>{});
- return{res,d,before,rp:r.rp,up:rankOf(r.rp)[0]>rankOf(before)[0]}}
+ return{res,d,before,rp:r.rp,up:divIx(r.rp)>divIx(before),down:divIx(r.rp)<divIx(before)}}
 
 const FSP='projects/'+FB_PROJECT+'/databases/(default)/documents',FSU='https://firestore.googleapis.com/v1/';
 const fsv=v=>typeof v==='number'?{integerValue:String(Math.round(v))}:{stringValue:String(v)};
@@ -606,7 +611,7 @@ let Q=null,QS=null;
 async function queueStart(){clearTimers();view='queue';G=null;resetScene();dots();
  if(!RMS){panel.innerHTML='<p class="kick">Ranked</p><h2 class="q">Tegenstander zoeken</h2><p class="note">'+(roomTried?'Online spelen lukt hier niet. Open Mollion op draftdaynl.github.io/Mollion.':'Verbinden…')+'</p><button class="btn ghost" id="qc">Terug</button>';$('#qc').onclick=intro;if(!roomTried)setTimeout(()=>{if(view==='queue'&&!Q)queueStart()},1500);return}
  const r=RK(),rk=rankOf(r.rp);QS={since:Date.now(),t0:Date.now(),off:null};
- panel.innerHTML='<p class="kick">Ranked · 1 tegen 1</p><h2 class="q">Tegenstander zoeken…</h2><div class="search"><span class="spin"></span><span id="qn">Verbinden…</span></div>'
+ panel.innerHTML='<p class="kick">Ranked · 1 tegen 1</p><h2 class="q">Tegenstander zoeken…</h2><div class="search"><span class="spin"></span><span><span id="qn">Verbinden…</span><br><small class="mut" id="qr"></small></span></div>'
   +'<div class="field"><label for="nick">Je naam</label><input id="nick" maxlength="16" autocomplete="off"></div>'
   +'<p class="lead">Jij: '+rchip(r.rp)+' <b>'+r.rp+' punten</b> · '+r.w+' gewonnen, '+r.l+' verloren. Winnen levert +'+WIN+' op, verliezen kost '+LOSS+'.</p><button class="btn ghost" id="qc">Stoppen</button>';
  const ni=$('#nick');ni.value=NICK;ni.oninput=()=>{NICK=cleanNick(ni.value);ls.set('onap-nick',NICK);if(Q)Q.presence({nick:NICK}).catch(()=>{})};
@@ -616,16 +621,22 @@ async function queueStart(){clearTimers();view='queue';G=null;resetScene();dots(
  if(view!=='queue'||!QS){q.leave().catch(()=>{});return}
  Q=q;Q.presence({nick:NICK,pid:PID,rp:r.rp,since:QS.since,want:1,match:null,vs:null}).catch(()=>{});
  Q.onPeers(c=>onQueue(c.peers),()=>{});
- timers.push(setInterval(()=>{const el=$('#qt');if(el&&QS)el.textContent=Math.round((Date.now()-QS.t0)/1000)+' s'},1000))}
+ timers.push(setInterval(()=>{const el=$('#qt');if(el&&QS)el.textContent=Math.round((Date.now()-QS.t0)/1000)+' s';if(QS&&QS.peers&&view==='queue')onQueue(QS.peers)},1000))}
+const QTOL0=75,QTOLS=6;
 function queueLeave(){if(Q)Q.leave().catch(()=>{});Q=null;QS=null}
 function onQueue(peers){if(view!=='queue'||!Q||!QS)return;const ps=peers.filter(p=>p.kind==='viewer'&&p.presence);const me=ps.find(p=>p.sameTab);if(!me)return;
  const inv=ps.find(p=>!p.sameTab&&p.presence.vs===me.peer&&/^[A-Z]{4}$/.test(p.presence.match||''));
  if(inv){const code=inv.presence.match,opp=pnick(inv);queueLeave();joinLobby(code,false,{ranked:true,opp});return}
  const wait=ps.filter(p=>p.presence.want&&!p.presence.match).sort(bySince);
  const el=$('#qn');if(el)el.innerHTML=(wait.length>1?wait.length+' spelers zoeken':'Nog niemand anders aan het zoeken')+' · <span id="qt">'+Math.round((Date.now()-QS.t0)/1000)+' s</span>';
- const i=wait.findIndex(p=>p.sameTab);
- if(i>=0&&i%2===0&&wait[i+1]){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let k=0;k<4;k++)c+=A[Math.floor(Math.random()*A.length)];
-  const o=wait[i+1],q=Q;Q.presence({want:0,match:c,vs:o.peer}).catch(()=>{});Q=null;QS=null;
+ QS.peers=peers;
+ const now=Date.now(),rpOf=p=>Math.max(0,+p.presence.rp||0),tol=p=>Math.round(QTOL0+QTOLS*Math.max(0,(now-(+p.presence.since||now))/1000));
+ const used=new Set(),pairs=[];
+ wait.forEach(a=>{if(used.has(a.peer))return;let best=null,bd=1e9;wait.forEach(b=>{if(b===a||used.has(b.peer))return;const d=Math.abs(rpOf(a)-rpOf(b));if(d<=Math.max(tol(a),tol(b))&&d<bd){bd=d;best=b}});if(best){used.add(a.peer);used.add(best.peer);pairs.push([a,best])}});
+ const sb=$('#qr');if(sb){const t=tol(me),r0=rpOf(me);sb.textContent='Zoekt tegenstanders tussen '+Math.max(0,r0-t)+' en '+(r0+t)+' punten'+(wait.length>1&&!pairs.some(x=>x[0].sameTab||x[1].sameTab)?' · even geduld, het bereik wordt steeds groter':'')}
+ const pr=pairs.find(x=>x[0].sameTab);
+ if(pr){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let k=0;k<4;k++)c+=A[Math.floor(Math.random()*A.length)];
+  const o=pr[1],q=Q;Q.presence({want:0,match:c,vs:o.peer}).catch(()=>{});Q=null;QS=null;
   joinLobby(c,true,{ranked:true,opp:pnick(o),q})}}
 
 function rankedLobby(){const ps=gamePeers.filter(p=>p.kind==='viewer');const o=ps.find(p=>!p.sameTab);
@@ -635,9 +646,9 @@ function rankedLobby(){const ps=gamePeers.filter(p=>p.kind==='viewer');const o=p
  $('#lv').onclick=leaveLobby;if(ROOM&&ON&&!ON.rpSent){ON.rpSent=1;ROOM.presence({rp:RK().rp}).catch(()=>{})}}
 
 function rankedBox(){const s=ON.scored;if(!s)return'<div class="rkbox" style="--a:#6b5a4a;--b:#3a2e24"><div class="big">Wachten op je tegenstander…</div><div>De punten worden verdeeld als jullie allebei klaar zijn.</div></div>';
- const r=rankOf(s.rp),nx=RANKS.find(x=>x[0]>s.rp),pc=nx?Math.round((s.rp-r[0])/(nx[0]-r[0])*100):100;
+ const r=rankOf(s.rp),di=divIx(s.rp),cur=DIVS[di],nx=DIVS[di+1],pc=nx?Math.round((s.rp-cur.min)/(nx.min-cur.min)*100):100;
  const t=s.res==='w'?(s.forfeit?'Gewonnen! Je tegenstander is gestopt.':'Gewonnen!'):s.res==='d'?'Gelijkspel':'Verloren';
- return'<div class="rkbox" style="--a:'+r[3]+';--b:#1a120c;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center">'+emblem(rankIx(s.rp),64)+'<div><div class="big">'+t+' '+(s.d>=0?'+':'')+s.d+' punten</div><div>'+(s.up?'Nieuwe rang: ':'')+'<b>'+esc(r[1])+'</b> · '+s.rp+' punten'+(nx?' · nog '+(nx[0]-s.rp)+' tot '+esc(nx[1]):'')+'</div><div class="bar"><i style="width:'+pc+'%"></i></div></div></div>'}
+ return'<div class="rkbox" style="--a:'+r[3]+';--b:#1a120c;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center">'+emblem(rankIx(s.rp),64,cur.d)+'<div><div class="big">'+t+' '+(s.d>=0?'+':'')+s.d+' punten</div><div>'+(s.up?'Promotie! ':s.down?'Gedegradeerd naar ':'')+'<b>'+esc(divName(cur))+'</b> · '+s.rp+' punten'+(nx?' · nog '+(nx.min-s.rp)+' tot '+esc(divName(nx)):'')+'</div><div class="bar"><i style="width:'+pc+'%"></i></div></div></div>'}
 
 function lbBox(){const el=$('#lbx');if(!el||!G||G.mode!=='day'||G.ans.length<7)return;const k='onap-sub-'+today;
  if(ls.get(k)){el.innerHTML='<div class="lbb"><span>Je score staat op de ranglijst van vandaag.</span><button class="btn ghost sm" id="lbo">Bekijk de ranglijst</button></div>';$('#lbo').onclick=()=>lbView('day');return}
@@ -659,7 +670,7 @@ async function lbView(tab){clearTimers();view='lb';G=null;resetScene();dots();ta
  if(!rows){el.innerHTML='<p class="note">De ranglijst kon niet laden. Op draftdaynl.github.io/Mollion werkt hij wel.</p>';return}
  if(!rows.length){el.innerHTML=(tab==='rk'?rankStrip(RK().rp):'')+'<p class="mut">'+(tab==='day'?'Nog niemand op de lijst vandaag. Speel de dagpuzzel en word de eerste!':'Nog geen ranked potjes gespeeld.')+'</p>';return}
  const mi=rows.findIndex(r=>r.pid===PID);const show=rows.slice(0,50);
- const row=(r,i)=>{const rp=+r.rp||0,ix=rankIx(rp);return'<div class="lbrow'+(r.pid===PID?' me':'')+(i<3?' t'+(i+1):'')+'"><span class="p">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</span>'+(tab==='rk'?emblem(ix,36):'<span></span>')+'<span class="n">'+esc(cleanNick(r.nick))+(r.pid===PID?' <small style="display:inline;color:var(--acc)">(jij)</small>':'')+(tab==='rk'?'<small>'+esc(RANKS[ix][1])+' · '+(+r.w||0)+' gewonnen · '+(+r.l||0)+' verloren</small>':'')+'</span><span class="sc">'+(tab==='day'?fmt(+r.tot||0)+' m':rp+'<small>punten</small>')+'</span></div>'};
+ const row=(r,i)=>{const rp=+r.rp||0,ix=rankIx(rp);return'<div class="lbrow'+(r.pid===PID?' me':'')+(i<3?' t'+(i+1):'')+'"><span class="p">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</span>'+(tab==='rk'?emblem(ix,36,DIVS[divIx(rp)].d):'<span></span>')+'<span class="n">'+esc(cleanNick(r.nick))+(r.pid===PID?' <small style="display:inline;color:var(--acc)">(jij)</small>':'')+(tab==='rk'?'<small>'+esc(rname(rp))+' · '+(+r.w||0)+' gewonnen · '+(+r.l||0)+' verloren</small>':'')+'</span><span class="sc">'+(tab==='day'?fmt(+r.tot||0)+' m':rp+'<small>punten</small>')+'</span></div>'};
  el.innerHTML=(tab==='rk'?rankStrip(RK().rp):'')+'<div class="plist">'+show.map(row).join('')+(mi>=50?'<p class="mut" style="text-align:center">…</p>'+row(rows[mi],mi):'')+'</div>'}
 
 intro();
