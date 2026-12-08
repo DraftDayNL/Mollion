@@ -43,6 +43,31 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 .btn:focus-visible,input:focus-visible,.tb{margin-left:auto;display:flex;gap:8px}.tb .snd{margin-left:0}.snd.ic{padding:8px 10px;display:flex;align-items:center;gap:6px}.snd.ic svg{flex:none}@media(max-width:480px){.snd.ic span{display:none}}
 .cbtns{display:flex;gap:8px;flex-wrap:wrap}
+.logo[role=button]{cursor:pointer;border-radius:12px}.logo[role=button]:focus-visible{outline:3px solid #3a8dde;outline-offset:3px}
+.mbox{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:60;padding:20px}
+.mbox>div{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:360px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.mbox p{margin:0 0 16px;font-weight:700;line-height:1.45}.mbox .cbtns{justify-content:flex-end}
+.live{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;color:var(--mut);margin:0 0 14px}
+.live b{color:var(--ink)}.live .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#2ecc71;animation:lvp 1.8s infinite}
+@keyframes lvp{0%{box-shadow:0 0 0 0 rgba(46,204,113,.65)}70%{box-shadow:0 0 0 9px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+.lbhero{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#ff8a1f,#b8400b);color:#fff}
+.lbhero .kick{color:#ffe7cf;margin:0}.lbhero .q{color:#fff;margin:0}
+.lbt{display:flex;align-items:center;gap:12px}.lbt svg{width:42px;height:42px;flex:none}
+.lbhero .live{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.3);color:#ffe7cf;margin:0}.lbhero .live b{color:#fff}
+.lbstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.lbstats div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;min-width:0}
+.lbstats b{display:block;font:700 20px Fredoka,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbstats span{font-size:12px;font-weight:700;color:var(--mut)}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:8px;margin:8px 0 14px}
+.pod{display:grid;justify-items:center;gap:4px;text-align:center;min-width:0}
+.pav{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:3px solid var(--line);font:700 24px Fredoka,sans-serif;color:var(--ink)}
+.pav.em{border:0;background:none}
+.pod.p1 .pav{width:68px;height:68px;border-color:#e0a91e;box-shadow:0 0 0 4px rgba(224,169,30,.25)}.pod.p1 .pav.em{box-shadow:none}
+.pod.p2 .pav{border-color:#9aa4ae}.pod.p3 .pav{border-color:#b0703a}
+.pn{font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.pod.me .pn{color:var(--acc)}
+.ps{font:700 15px Fredoka,sans-serif;color:var(--mut)}
+.pbar{width:100%;border-radius:12px 12px 4px 4px;display:grid;place-items:start center;padding-top:6px;font:700 24px Fredoka,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.pod.p1 .pbar{height:92px;background:linear-gradient(#f2c230,#a3730a)}.pod.p2 .pbar{height:66px;background:linear-gradient(#bcc5cf,#66717d)}.pod.p3 .pbar{height:48px;background:linear-gradient(#cd7f32,#7a4416)}
+.lbempty{text-align:center;padding:18px;color:var(--mut);font-weight:700}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff!important;color:#1f1f1f!important;border-color:#fff!important}.gbtn svg{flex:none}
 .acct{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;color:var(--mut)}.acct b{color:var(--ink)}
 .snd:focus-visible{outline:3px solid #3a8dde;outline-offset:2px}
@@ -168,9 +193,9 @@ details.how summary{cursor:pointer;font-weight:800;padding:6px 0}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 </style></head><body>
 <header class="top">
-  <div class="logo"><svg width="40" height="40" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#f08a24" stroke="#5a3a22" stroke-width="6"/><ellipse cx="60" cy="72" rx="37" ry="33" fill="#4a3426"/><path d="M25 52 Q60 12 95 52 Z" fill="#ffcf3a" stroke="#5a3a22" stroke-width="4"/><circle cx="60" cy="36" r="9" fill="#fffbe0" stroke="#5a3a22" stroke-width="3"/><circle cx="47" cy="68" r="5" fill="#fff"/><circle cx="73" cy="68" r="5" fill="#fff"/><circle cx="47" cy="68" r="2.6" fill="#1d120b"/><circle cx="73" cy="68" r="2.6" fill="#1d120b"/><ellipse cx="60" cy="82" rx="10" ry="7" fill="#ff8fa3"/><rect x="53" y="89" width="6" height="7" fill="#fff"/><rect x="61" y="89" width="6" height="7" fill="#fff"/></svg>
+  <div class="logo" id="home" role="button" tabindex="0" title="Naar het menu" aria-label="Mollion, naar het menu"><svg width="40" height="40" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#f08a24" stroke="#5a3a22" stroke-width="6"/><ellipse cx="60" cy="72" rx="37" ry="33" fill="#4a3426"/><path d="M25 52 Q60 12 95 52 Z" fill="#ffcf3a" stroke="#5a3a22" stroke-width="4"/><circle cx="60" cy="36" r="9" fill="#fffbe0" stroke="#5a3a22" stroke-width="3"/><circle cx="47" cy="68" r="5" fill="#fff"/><circle cx="73" cy="68" r="5" fill="#fff"/><circle cx="47" cy="68" r="2.6" fill="#1d120b"/><circle cx="73" cy="68" r="2.6" fill="#1d120b"/><ellipse cx="60" cy="82" rx="10" ry="7" fill="#ff8fa3"/><rect x="53" y="89" width="6" height="7" fill="#fff"/><rect x="61" y="89" width="6" height="7" fill="#fff"/></svg>
   <div><h1>Mollion</h1><small id="sub">Dagelijkse graafpuzzel</small></div></div>
-  <div class="tb"><button class="snd ic" id="shr" aria-label="Deel Mollion"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Delen</span></button><button class="snd ic" id="fs" aria-label="Volledig scherm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fsl">Volledig scherm</span></button><button class="snd" id="snd" aria-pressed="true">Geluid aan</button></div>
+  <div class="tb"><button class="snd ic" id="mnu" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button><button class="snd ic" id="shr" aria-label="Deel Mollion"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Delen</span></button><button class="snd ic" id="fs" aria-label="Volledig scherm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fsl">Volledig scherm</span></button><button class="snd" id="snd" aria-pressed="true">Geluid aan</button></div>
 </header>
 <main class="game">
   <section class="stage" aria-label="Doorsnede van de polder met de gravende mol">
@@ -434,7 +459,7 @@ const tcol=t=>t<0?'#4a4038':TC[t];
 
 function intro(){clearTimers();view='home';G=null;resetScene();dots();const done=load(),st=stats();
  panel.innerHTML=`${PROF?'<div class="acct"><span>Ingelogd als <b>'+esc(NICK)+'</b></span><button class="btn ghost sm" id="acc">Account</button></div>':''}<div class="hero"><p class="kick">Puzzel #${dayNo}</p><h2 class="title">Graaf dieper dan de rest.</h2><p class="lead">Zeven vragen, 25 seconden per vraag. Hoe zeldzamer je antwoord, hoe dieper je mol de polder in graaft.</p></div>
- <div class="stats"><div><b>${st.streak}</b><span>${st.streak===1?'dag':'dagen'} op rij</span></div><div><b>${fmt(st.best)} m</b><span>beste dag</span></div><div><b>${st.played}</b><span>gespeeld</span></div></div>
+ ${liveHtml()}<div class="stats"><div><b>${st.streak}</b><span>${st.streak===1?'dag':'dagen'} op rij</span></div><div><b>${fmt(st.best)} m</b><span>beste dag</span></div><div><b>${st.played}</b><span>gespeeld</span></div></div>
  <button class="mode main" id="go"><span class="mi">${IC.dig}</span><span><b>${done?'Je uitslag van vandaag':'Speel de dagpuzzel'}</b><small>${done?fmt(done.total)+' m gegraven · morgen een nieuwe':'Iedereen krijgt vandaag dezelfde vragen'}</small></span><i aria-hidden="true">›</i></button>
  <button class="mode" id="on"><span class="mi on">${IC.ppl}</span><span><b>Online spelen</b><small>Maak een lobby of speel mee met vrienden</small></span><i aria-hidden="true">›</i></button>
  <button class="mode" id="rk"><span class="mi rk">${emblem(rankIx(RK().rp),40,DIVS[divIx(RK().rp)].d)}</span><span><b>Willekeurige tegenstander</b><small>Ranked 1 tegen 1 · ${rname(RK().rp)} · ${RK().rp} punten</small></span><i aria-hidden="true">›</i></button>
@@ -513,7 +538,7 @@ const cleanNick=s=>String(s||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,1
 const roomTimer=setTimeout(()=>{roomTried=true;if(view==='online')onlineHome()},15000);
 var PROF=null,AUTH=null,FBA=null;const ONSITE=!(window.claude&&typeof window.claude.use==='function');
 let PENDLOB=null;try{const q=new URLSearchParams(location.search).get('lobby');if(q&&/^[a-zA-Z]{4}$/.test(q)){PENDLOB=q.toUpperCase();history.replaceState(null,'',location.pathname)}}catch(e){}
-const gotRoom=r=>{RMS=r;roomTried=true;clearTimeout(roomTimer);if(r){r.onPeers(c=>{lobbyPeers=c.peers;if(view==='online')renderLobbyList()},()=>{})}if(view==='online')onlineHome();if(r&&PENDLOB&&(!ONSITE||PROF)){const c=PENDLOB;PENDLOB=null;joinLobby(c,false)}};
+const gotRoom=r=>{RMS=r;roomTried=true;clearTimeout(roomTimer);if(r){if(r.wake)r.wake();r.onPeers(c=>{lobbyPeers=c.peers;updLive();if(view==='online')renderLobbyList()},()=>{})}if(view==='online')onlineHome();if(r&&PENDLOB&&(!ONSITE||PROF)){const c=PENDLOB;PENDLOB=null;joinLobby(c,false)}};
 if(window.claude&&typeof window.claude.use==='function'){window.claude.use('room').then(gotRoom).catch(()=>{roomTried=true})}else gotRoom(peerRooms());
 function peerRooms(){
  let lib=null;const load=()=>lib||(lib=new Promise((ok,no)=>{if(window.Peer)return ok();const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=()=>ok();sc.onerror=()=>{lib=null;no()};document.head.appendChild(sc)}));
@@ -574,7 +599,7 @@ async function joinLobby(code,host,opt){opt=opt||{};code=String(code).toUpperCas
  ROOM.presence({nick:NICK,host:host||null,since:ON.since,ph:'lobby',round:0}).catch(()=>{});
  ROOM.onPeers(c=>{gamePeers=c.peers;onGamePeers()},()=>{});lobbyView()}
 
-function leaveLobby(){if(ON&&ON.ranked){clearTimeout(ON.wt);clearTimeout(ON.autoT);if(ON.q)ON.q.leave().catch(()=>{});if(ON.round>0&&!ON.scored&&ON.opp)rankedResult('l',G?G.total:0,ON.opp)}if(ROOM)ROOM.leave().catch(()=>{});if(ON&&ON.host&&RMS)RMS.presence({lob:null}).catch(()=>{});ROOM=null;ON=null;gamePeers=[];intro()}
+function leaveLobby(){if(ON&&ON.ranked){clearTimeout(ON.wt);clearTimeout(ON.autoT);if(ON.q)ON.q.leave().catch(()=>{});if(ON.round>0&&!ON.scored&&ON.opp)rankedResult('l',G?G.total:0,ON.opp)}if(ROOM)ROOM.leave().catch(()=>{});if(ON&&ON.host&&RMS)rpres({lob:null}).catch(()=>{});ROOM=null;ON=null;gamePeers=[];intro()}
 const pnick=p=>cleanNick(p.presence&&p.presence.nick);
 const bySince=(a,b)=>((a.presence.since||0)-(b.presence.since||0));
 
@@ -584,7 +609,7 @@ function onGamePeers(){if(!ON||!ROOM)return;const ps=gamePeers.filter(p=>p.kind=
  if(!hosts.length&&ps.length){const first=[...ps].sort(bySince)[0];if(first&&first.sameTab&&!ON.host){ON.host=true;ROOM.presence({host:true}).catch(()=>{})}}
  const h=hosts[0];
  if(ON.ranked&&ps.length>=2){const o=ps.find(p=>!p.sameTab);if(o)ON.opp=pnick(o);if(ON.q){ON.q.leave().catch(()=>{});ON.q=null}clearTimeout(ON.wt);if(ON.host&&view==='lobby'&&ON.round===0&&!ON.autoT)ON.autoT=setTimeout(()=>{if(ON&&view==='lobby'&&ON.round===0)startRound()},1800)}
- if(ON.host&&RMS&&!ON.ranked){const open=view==='lobby',key=ps.length+'|'+open+'|'+NICK;if(key!==ON.lk){ON.lk=key;RMS.presence({lob:{code:ON.code,nick:NICK,n:ps.length,open}}).catch(()=>{})}}
+ if(ON.host&&RMS&&!ON.ranked){const open=view==='lobby',key=ps.length+'|'+open+'|'+NICK;if(key!==ON.lk){ON.lk=key;rpres({lob:{code:ON.code,nick:NICK,n:ps.length,open}}).catch(()=>{})}}
  if(!ON.host&&h&&h.presence.ph==='play'&&(+h.presence.round||0)>ON.round&&+h.presence.seed){ON.round=+h.presence.round;beginOnline(+h.presence.seed);return}
  if(view==='lobby')lobbyView();else if(view==='game'){renderLive();renderLobAns(G&&G.revealI)}else if(view==='oend')onlineEnd()}
 
@@ -724,8 +749,9 @@ function lbBox(){const el=$('#lbx');if(!el||!G||G.mode!=='day'||G.ans.length<7)r
   catch(err){if(err.message==='exists'){ls.set(k,1);lbBox()}else{b.disabled=false;$('#lbm').textContent='Plaatsen lukte niet. Probeer het zo nog eens.'}}}}
 
 async function lbView(tab){clearTimers();view='lb';G=null;resetScene();dots();tab=tab==='rk'?'rk':'day';
- panel.innerHTML='<p class="kick">Ranglijst</p><div class="tabs" role="tablist"><button class="tab'+(tab==='day'?' on':'')+'" data-t="day" role="tab">Vandaag</button><button class="tab'+(tab==='rk'?' on':'')+'" data-t="rk" role="tab">Ranked</button></div>'
-  +'<p class="mut" id="lbs">'+(tab==='day'?'Dagpuzzel #'+dayNo+' · wie groef het diepst?':'Punten uit 1-tegen-1-potjes. Winst +'+WIN+', verlies −'+LOSS+'.')+'</p><div id="lbl"><p class="mut">Laden…</p></div><button class="btn ghost" id="bk">Terug</button>';
+ panel.innerHTML='<div class="lbhero"><div class="lbt">'+IC.cup+'<div><p class="kick">Ranglijst'+(tab==='day'?' · puzzel #'+dayNo:'')+'</p><h2 class="q">'+(tab==='day'?'Diepste gravers van vandaag':'Ranked top')+'</h2></div></div>'+liveHtml()+'</div>'
+  +'<div class="tabs" role="tablist"><button class="tab'+(tab==='day'?' on':'')+'" data-t="day" role="tab" aria-selected="'+(tab==='day')+'">Vandaag</button><button class="tab'+(tab==='rk'?' on':'')+'" data-t="rk" role="tab" aria-selected="'+(tab==='rk')+'">Ranked</button></div>'
+  +'<div id="lbl"><p class="mut">Laden…</p></div><button class="btn ghost" id="bk">Terug naar het menu</button>';
  panel.querySelectorAll('.tab').forEach(b=>b.onclick=()=>lbView(b.dataset.t));$('#bk').onclick=intro;
  let rows;try{
   if(tab==='day'){rows=await fsQuery({from:[{collectionId:'mollion_daily'}],where:{fieldFilter:{field:{fieldPath:'day'},op:'EQUAL',value:{stringValue:today}}},limit:2000});rows.sort((a,b)=>(b.tot||0)-(a.tot||0)||(a.t||0)-(b.t||0))}
@@ -733,10 +759,19 @@ async function lbView(tab){clearTimers();view='lb';G=null;resetScene();dots();ta
  }catch(e){rows=null}
  const el=$('#lbl');if(view!=='lb'||!el)return;
  if(!rows){el.innerHTML='<p class="note">De ranglijst kon niet laden. Op mollion.nl werkt hij wel.</p>';return}
- if(!rows.length){el.innerHTML=(tab==='rk'?rankStrip(RK().rp):'')+'<p class="mut">'+(tab==='day'?'Nog niemand op de lijst vandaag. Speel de dagpuzzel en word de eerste!':'Nog geen ranked potjes gespeeld.')+'</p>';return}
- const mi=rows.findIndex(r=>r.pid===PID);const show=rows.slice(0,50);
- const row=(r,i)=>{const rp=+r.rp||0,ix=rankIx(rp);return'<div class="lbrow'+(r.pid===PID?' me':'')+(i<3?' t'+(i+1):'')+'"><span class="p">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</span>'+(tab==='rk'?emblem(ix,36,DIVS[divIx(rp)].d):'<span></span>')+'<span class="n">'+esc(cleanNick(r.nick))+(r.pid===PID?' <small style="display:inline;color:var(--acc)">(jij)</small>':'')+(tab==='rk'?'<small>'+esc(rname(rp))+' · '+(+r.w||0)+' gewonnen · '+(+r.l||0)+' verloren</small>':'')+'</span><span class="sc">'+(tab==='day'?fmt(+r.tot||0)+' m':rp+'<small>punten</small>')+'</span></div>'};
- el.innerHTML=(tab==='rk'?rankStrip(RK().rp):'')+'<div class="plist">'+show.map(row).join('')+(mi>=50?'<p class="mut" style="text-align:center">…</p>'+row(rows[mi],mi):'')+'</div>'}
+ const me=rows.findIndex(r=>r.pid===PID),sc=r=>tab==='day'?fmt(+r.tot||0)+' m':(+r.rp||0)+' punten';
+ const st=tab==='day'?[[rows.length,rows.length===1?'speler vandaag':'spelers vandaag'],[rows.length?fmt(+rows[0].tot||0)+' m':'–','diepste score'],[me>=0?'#'+(me+1):'–','jouw plek']]
+  :[[rows.length,rows.length===1?'speler met rank':'spelers met rank'],[rows.length?esc(rname(+rows[0].rp||0)):'–','hoogste rank'],[me>=0?'#'+(me+1):'–','jouw plek']];
+ const row=(r,i)=>{const rp=+r.rp||0,ix=rankIx(rp);return'<div class="lbrow'+(r.pid===PID?' me':'')+'"><span class="p">'+(i+1)+'</span>'+(tab==='rk'?emblem(ix,36,DIVS[divIx(rp)].d):'<span></span>')+'<span class="n">'+esc(cleanNick(r.nick))+(r.pid===PID?' <small style="display:inline;color:var(--acc)">(jij)</small>':'')+(tab==='rk'?'<small>'+esc(rname(rp))+' · '+(+r.w||0)+' gewonnen · '+(+r.l||0)+' verloren</small>':'')+'</span><span class="sc">'+(tab==='day'?fmt(+r.tot||0)+' m':rp+'<small>punten</small>')+'</span></div>'};
+ let h='<div class="lbstats">'+st.map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>';
+ if(!rows.length)h+='<div class="lbempty">'+(tab==='day'?'Nog niemand op de lijst vandaag. Speel de dagpuzzel en word de eerste!':'Nog geen ranked potjes gespeeld. Zoek een tegenstander en claim de eerste plek!')+'</div>';
+ else{const top=rows.slice(0,3);
+  h+='<div class="podium">'+[1,0,2].map(i=>{const r=top[i];if(!r)return'<div></div>';const rp=+r.rp||0;
+   return'<div class="pod p'+(i+1)+(r.pid===PID?' me':'')+'"><div class="pav'+(tab==='rk'?' em':'')+'">'+(tab==='rk'?emblem(rankIx(rp),i?52:64,DIVS[divIx(rp)].d):esc(cleanNick(r.nick).slice(0,1).toUpperCase()))+'</div><b class="pn">'+esc(cleanNick(r.nick))+(r.pid===PID?' (jij)':'')+'</b><span class="ps">'+sc(r)+'</span><div class="pbar">'+(i+1)+'</div></div>'}).join('')+'</div>';
+  const rest=rows.slice(3,50);if(rest.length)h+='<div class="plist">'+rest.map((r,k)=>row(r,k+3)).join('')+'</div>';
+  if(me>=50)h+='<p class="mut" style="text-align:center">…</p><div class="plist">'+row(rows[me],me)+'</div>'}
+ if(tab==='rk')h+='<details class="how"><summary>Alle ranks bekijken</summary>'+rankStrip(RK().rp)+'</details>';
+ el.innerHTML=h}
 
 const FBCFG={apiKey:'AIzaSyDGckznZ5KHqtJyvly0RJm2H8xWFRi2aCI',authDomain:'mollion-nl.firebaseapp.com',projectId:'mollion-nl',appId:'1:362824355861:web:d5ca17bdfe9281e0e17e1c'};
 const GICON='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -775,6 +810,24 @@ async function boot(){if(!ONSITE){startApp();return}
   AUTH=FBA.getAuth(app.initializeApp(FBCFG));
   FBA.onAuthStateChanged(AUTH,async u=>{if(u){await gotUser(u);if(view==='login')startApp()}else{PROF=null;loginView()}});
  }catch(e){loginView('err')}}
+let RPRES={};function rpres(o){RPRES=Object.assign({},RPRES,o);return RMS?RMS.presence(RPRES):Promise.resolve()}
+function liveN(){const ps=lobbyPeers.filter(p=>!p.kind||p.kind==='viewer');return{on:Math.max(1,ps.length),pl:ps.filter(p=>p.presence&&p.presence.st==='play').length}}
+function liveHtml(){const n=liveN();return'<div class="live" aria-live="polite"><i class="dot" aria-hidden="true"></i><span><b class="lv-on">'+n.on+'</b> <span class="lv-ot">'+(n.on===1?'speler':'spelers')+'</span> online · <b class="lv-pl">'+n.pl+'</b> aan het graven</span></div>'}
+function updLive(){const n=liveN();document.querySelectorAll('.live').forEach(el=>{el.querySelector('.lv-on').textContent=n.on;el.querySelector('.lv-ot').textContent=n.on===1?'speler':'spelers';el.querySelector('.lv-pl').textContent=n.pl})}
+let lastSt='';setInterval(()=>{if(!RMS)return;const st=(view==='game'||view==='count')?'play':'menu';if(st!==lastSt){lastSt=st;rpres({st}).catch(()=>{})}},1500);
+function askBox(text,yes){return new Promise(res=>{const m=document.createElement('div');m.className='mbox';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+ m.innerHTML='<div><p>'+esc(text)+'</p><div class="cbtns"><button class="btn ghost sm" data-v="0">Doorgaan met spelen</button><button class="btn sm" data-v="1">'+esc(yes)+'</button></div></div>';
+ const done=v=>{m.remove();document.removeEventListener('keydown',kd);res(v)};const kd=e=>{if(e.key==='Escape')done(false)};
+ m.onclick=e=>{const b=e.target.closest('[data-v]');if(b)done(b.dataset.v==='1');else if(e.target===m)done(false)};
+ document.addEventListener('keydown',kd);document.body.appendChild(m);m.querySelector('[data-v="0"]').focus()})}
+async function goHome(){if(view==='home'||view==='login')return;ac();
+ if((view==='game'||view==='count')&&G&&G.mode==='day'&&G.ans.length<7&&!await askBox('Stoppen met de dagpuzzel? Je uitslag van vandaag telt dan met de vragen die je al beantwoord hebt.','Stoppen'))return;
+ if(ON){if(ON.ranked&&ON.round>0&&!ON.scored&&!await askBox('Een ranked potje verlaten telt als verlies. Toch stoppen?','Stoppen'))return;
+  if(!ON.ranked&&(view==='game'||view==='count')&&!await askBox('Lobby verlaten en terug naar het menu?','Lobby verlaten'))return;
+  leaveLobby();return}
+ if(view==='queue')queueLeave();
+ intro()}
+$('#mnu').onclick=goHome;$('#home').onclick=goHome;$('#home').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}};
 boot();
 }
 </script>
