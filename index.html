@@ -136,7 +136,11 @@ details.how summary{cursor:pointer;font-weight:800;padding:6px 0}
 .note{background:var(--bg);border-radius:12px;padding:12px 14px;font-weight:600}
 .countdown{font:700 120px/1 Fredoka,sans-serif;text-align:center;color:var(--acc);animation:bin .5s cubic-bezier(.3,1.6,.5,1)}
 .mi.rk{background:#fde7ef;color:#c2255c}.mi.lb{background:#fff3c4;color:#b07d00}
-.rchip{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;color:#fff}
+.rchip{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:13px;padding:2px 10px 2px 3px;border-radius:999px;color:var(--ink);background:var(--card);border:2px solid var(--m);white-space:nowrap;vertical-align:middle}
+.emb{flex:none;display:block}
+.ranks{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px;margin:0 0 12px;text-align:center}
+.ranks div{display:grid;justify-items:center;gap:2px;padding:4px 0;font-size:12px;font-weight:800;color:var(--ink)}.ranks small{color:var(--mut);font-weight:700}
+.ranks div.cur{background:var(--bg);border-radius:10px;outline:2px solid var(--acc)}
 .search{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:14px;padding:14px 16px;font-weight:700;margin:6px 0 12px}
 .spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(0,0,0,.12);border-top-color:var(--acc);animation:spn .8s linear infinite;flex:none}
 @keyframes spn{to{transform:rotate(360deg)}}
@@ -145,11 +149,15 @@ details.how summary{cursor:pointer;font-weight:800;padding:6px 0}
 .rkbox{border-radius:16px;padding:14px 16px;margin:0 0 12px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b))}
 .rkbox .big{font:700 30px/1.1 Fredoka,sans-serif}.rkbox .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:10px}.rkbox .bar i{display:block;height:100%;background:#fff;border-radius:99px}
 .tabs{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:12px;margin:4px 0 12px}
-.tab{flex:1;border:0;background:transparent;font:700 15px Nunito,sans-serif;padding:9px;border-radius:9px;cursor:pointer;color:inherit;min-height:40px}
-.tab.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.lbrow{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px}
-.lbrow:nth-child(odd){background:var(--bg)}.lbrow.me{outline:2px solid var(--acc)}
-.lbrow .p{font-weight:800;text-align:center}.lbrow small{display:block;opacity:.7;font-weight:600}
+.tab{flex:1;border:0;background:transparent;font:800 15px Nunito,sans-serif;padding:9px;border-radius:9px;cursor:pointer;color:var(--ink);min-height:44px}
+.tab.on{background:var(--acc);color:#fff;box-shadow:0 2px 6px rgba(255,106,0,.35)}
+.lbrow{display:grid;grid-template-columns:34px auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:16px}
+.lbrow.me{border:2px solid var(--acc)}
+.lbrow .p{font:700 17px Fredoka,sans-serif;text-align:center;color:var(--ink)}
+.lbrow .n{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbrow small{display:block;color:var(--mut);font-weight:700;font-size:13px;white-space:normal}
+.lbrow .sc{font:700 18px Fredoka,sans-serif;color:var(--ink);text-align:right;white-space:nowrap}.lbrow .sc small{text-align:right}
+.lbrow.t1{background:light-dark(#fff4cc,#3a2e0c)}.lbrow.t2{background:light-dark(#eef1f4,#262a2f)}.lbrow.t3{background:light-dark(#f8e6d6,#33231a)}
 .lbb{background:var(--bg);border-radius:14px;padding:12px 14px;margin:10px 0;display:grid;gap:8px;font-weight:700}
 .lbb .row input{min-width:0}
 @media(max-width:820px){.game{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}.stage{height:min(54vh,480px);min-height:300px}.panel{overflow:visible}}
@@ -381,7 +389,7 @@ function intro(){clearTimers();view='home';G=null;resetScene();dots();const done
  <div class="stats"><div><b>${st.streak}</b><span>${st.streak===1?'dag':'dagen'} op rij</span></div><div><b>${fmt(st.best)} m</b><span>beste dag</span></div><div><b>${st.played}</b><span>gespeeld</span></div></div>
  <button class="mode main" id="go"><span class="mi">${IC.dig}</span><span><b>${done?'Je uitslag van vandaag':'Speel de dagpuzzel'}</b><small>${done?fmt(done.total)+' m gegraven · morgen een nieuwe':'Iedereen krijgt vandaag dezelfde vragen'}</small></span><i aria-hidden="true">›</i></button>
  <button class="mode" id="on"><span class="mi on">${IC.ppl}</span><span><b>Online spelen</b><small>Maak een lobby of speel mee met vrienden</small></span><i aria-hidden="true">›</i></button>
- <button class="mode" id="rk"><span class="mi rk">${IC.vs}</span><span><b>Willekeurige tegenstander</b><small>Ranked 1 tegen 1 · ${rankOf(RK().rp)[1]} · ${RK().rp} punten</small></span><i aria-hidden="true">›</i></button>
+ <button class="mode" id="rk"><span class="mi rk">${emblem(rankIx(RK().rp),40)}</span><span><b>Willekeurige tegenstander</b><small>Ranked 1 tegen 1 · ${rankOf(RK().rp)[1]} · ${RK().rp} punten</small></span><i aria-hidden="true">›</i></button>
  <button class="mode" id="lb"><span class="mi lb">${IC.cup}</span><span><b>Ranglijst</b><small>Beste scores van vandaag en de ranked top</small></span><i aria-hidden="true">›</i></button>
  <button class="mode" id="pr"><span class="mi pr">${IC.tgt}</span><span><b>Oefenen</b><small>Willekeurige vragen, telt niet mee</small></span><i aria-hidden="true">›</i></button>
  <details class="how"><summary>Hoe diep kun je komen?</summary><div class="legend">${L.map(l=>`<div><i style="background:linear-gradient(${l.c[0]},${l.c[1]})"></i><b>${l.n}</b><span class="mut">${l.mol?'alleen voor antwoorden die bijna niemand geeft':l.f?'vanaf '+fmt(l.f)+' m':'aan de oppervlakte'}</span></div>`).join('')}</div></details>`;
@@ -562,9 +570,25 @@ function onlineEnd(){if(!ON){intro();return}
 const PID=(()=>{let v=ls.get('onap-pid');if(typeof v!=='string'||!/^[a-z0-9]{8,24}$/.test(v)){v=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,20);ls.set('onap-pid',v)}return v})();
 const RANKS=[[0,'Brons','#b0703a','#6e4120'],[100,'Zilver','#9aa4ae','#5d6670'],[250,'Goud','#e0a91e','#9a6c06'],[450,'Platinum','#3fb5a8','#1f6f68'],[700,'Diamond','#4a9fe0','#1e5a99'],[1000,'Elite','#8b4fd8','#4c2289'],[1500,'Champion','#e0342f','#7a1010']];
 const rankOf=rp=>{let r=RANKS[0];for(const x of RANKS)if(rp>=x[0])r=x;return r};
+const rankIx=rp=>{let k=0;RANKS.forEach((x,i)=>{if(rp>=x[0])k=i});return k};
+const MET=[['#f3b98a','#cd7f32','#7a4416'],['#ffffff','#bcc5cf','#66717d'],['#fff3b0','#f2c230','#a3730a'],['#effffc','#9fe0d8','#3f8c84'],['#e8f9ff','#74cdfc','#2373b5'],['#f3e6ff','#b47fff','#5a27a6'],['#ffe4dc','#ff5a48','#991410']];
+let embN=0;
+function emblem(i,sz){const m=MET[i],id='em'+(embN++),k=m[2];
+ const leaves=side=>[[9,50,-35],[6,43,-55],[5,35,-75],[6,27,-95]].map(([x,y,r])=>'<ellipse cx="'+(side?64-x:x)+'" cy="'+y+'" rx="3.4" ry="1.7" transform="rotate('+(side?-r:r)+' '+(side?64-x:x)+' '+y+')"/>').join('');
+ return '<svg class="emb" width="'+sz+'" height="'+sz+'" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+m[0]+'"/><stop offset=".55" stop-color="'+m[1]+'"/><stop offset="1" stop-color="'+m[2]+'"/></linearGradient></defs>'
+  +(i>=5?'<g fill="#8fd05a" stroke="#3d6b22" stroke-width=".7">'+leaves(0)+leaves(1)+'</g>':'')
+  +'<path d="M32 7 L55 15 V33 C55 46 45 55 32 60 C19 55 9 46 9 33 V15 Z" fill="#2a1d14" stroke="url(#'+id+')" stroke-width="4"/>'
+  +'<ellipse cx="32" cy="40" rx="15" ry="13" fill="url(#'+id+')" stroke="'+k+'" stroke-width="1.5"/>'
+  +'<path d="M16.5 35 Q32 14 47.5 35 Z" fill="'+k+'"/>'
+  +(i>=4?'<path d="M32 18.5 l5.2 5 -5.2 7.5 -5.2 -7.5z" fill="#c8f3ff" stroke="#1c6aa8" stroke-width="1.2"/><path d="M26.8 23.5h10.4" stroke="#1c6aa8" stroke-width=".9"/>':'<circle cx="32" cy="25.5" r="4.2" fill="#fff6c2" stroke="'+m[0]+'" stroke-width="1.4"/>')
+  +'<circle cx="26" cy="38.5" r="2.5" fill="#1d120b"/><circle cx="38" cy="38.5" r="2.5" fill="#1d120b"/><circle cx="26.8" cy="37.6" r=".85" fill="#fff"/><circle cx="38.8" cy="37.6" r=".85" fill="#fff"/>'
+  +'<ellipse cx="32" cy="45.3" rx="4.6" ry="3.2" fill="#ff9fb0" stroke="'+k+'" stroke-width=".8"/><rect x="29.2" y="48.6" width="2.5" height="3.3" rx=".4" fill="#fff"/><rect x="32.3" y="48.6" width="2.5" height="3.3" rx=".4" fill="#fff"/>'
+  +(i>=6?'<path d="M20 12 L22.5 2.5 L27.5 8.5 L32 1 L36.5 8.5 L41.5 2.5 L44 12 Z" fill="#ffd23f" stroke="#a3730a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="32" cy="8.8" r="1.6" fill="#ff5a48"/>':'')
+  +'</svg>'}
 const RK=()=>Object.assign({rp:0,w:0,l:0,d:0},ls.get('onap-rk')||{});
 const WIN=25,DRAW=5,LOSS=10;
-const rchip=rp=>{const r=rankOf(rp);return'<span class="rchip" style="background:'+r[2]+'">'+esc(r[1])+'</span>'};
+const rchip=rp=>{const i=rankIx(rp);return'<span class="rchip" style="--m:'+MET[i][1]+'">'+emblem(i,22)+esc(RANKS[i][1])+'</span>'};
+const rankStrip=rp=>{const c=rankIx(rp);return'<div class="ranks">'+RANKS.map((x,i)=>'<div class="'+(i===c?'cur':'')+'">'+emblem(i,34)+'<span>'+esc(x[1])+'</span><small>'+x[0]+'</small></div>').join('')+'</div>'};
 function rankedResult(res,tot,opp){const r=RK();const d=res==='w'?WIN:res==='d'?DRAW:-Math.min(LOSS,r.rp);const before=r.rp;r.rp+=d;r[res]++;ls.set('onap-rk',r);
  fsAdd('mollion_ranked',PID+'_'+Date.now().toString(36),{pid:PID,nick:cleanNick(NICK),res,rp:r.rp,d,w:r.w,l:r.l,tot:Math.max(0,Math.round(tot||0)),opp:cleanNick(opp)}).catch(()=>{});
  return{res,d,before,rp:r.rp,up:rankOf(r.rp)[0]>rankOf(before)[0]}}
@@ -613,7 +637,7 @@ function rankedLobby(){const ps=gamePeers.filter(p=>p.kind==='viewer');const o=p
 function rankedBox(){const s=ON.scored;if(!s)return'<div class="rkbox" style="--a:#6b5a4a;--b:#3a2e24"><div class="big">Wachten op je tegenstander…</div><div>De punten worden verdeeld als jullie allebei klaar zijn.</div></div>';
  const r=rankOf(s.rp),nx=RANKS.find(x=>x[0]>s.rp),pc=nx?Math.round((s.rp-r[0])/(nx[0]-r[0])*100):100;
  const t=s.res==='w'?(s.forfeit?'Gewonnen! Je tegenstander is gestopt.':'Gewonnen!'):s.res==='d'?'Gelijkspel':'Verloren';
- return'<div class="rkbox" style="--a:'+r[2]+';--b:'+r[3]+'"><div class="big">'+t+' '+(s.d>=0?'+':'')+s.d+' punten</div><div>'+(s.up?'Nieuwe rang: ':'')+'<b>'+esc(r[1])+'</b> · '+s.rp+' punten'+(nx?' · nog '+(nx[0]-s.rp)+' tot '+esc(nx[1]):'')+'</div><div class="bar"><i style="width:'+pc+'%"></i></div></div>'}
+ return'<div class="rkbox" style="--a:'+r[3]+';--b:#1a120c;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center">'+emblem(rankIx(s.rp),64)+'<div><div class="big">'+t+' '+(s.d>=0?'+':'')+s.d+' punten</div><div>'+(s.up?'Nieuwe rang: ':'')+'<b>'+esc(r[1])+'</b> · '+s.rp+' punten'+(nx?' · nog '+(nx[0]-s.rp)+' tot '+esc(nx[1]):'')+'</div><div class="bar"><i style="width:'+pc+'%"></i></div></div></div>'}
 
 function lbBox(){const el=$('#lbx');if(!el||!G||G.mode!=='day'||G.ans.length<7)return;const k='onap-sub-'+today;
  if(ls.get(k)){el.innerHTML='<div class="lbb"><span>Je score staat op de ranglijst van vandaag.</span><button class="btn ghost sm" id="lbo">Bekijk de ranglijst</button></div>';$('#lbo').onclick=()=>lbView('day');return}
@@ -633,10 +657,10 @@ async function lbView(tab){clearTimers();view='lb';G=null;resetScene();dots();ta
  }catch(e){rows=null}
  const el=$('#lbl');if(view!=='lb'||!el)return;
  if(!rows){el.innerHTML='<p class="note">De ranglijst kon niet laden. Op draftdaynl.github.io/Mollion werkt hij wel.</p>';return}
- if(!rows.length){el.innerHTML='<p class="mut">'+(tab==='day'?'Nog niemand op de lijst vandaag. Speel de dagpuzzel en word de eerste!':'Nog geen ranked potjes gespeeld.')+'</p>';return}
+ if(!rows.length){el.innerHTML=(tab==='rk'?rankStrip(RK().rp):'')+'<p class="mut">'+(tab==='day'?'Nog niemand op de lijst vandaag. Speel de dagpuzzel en word de eerste!':'Nog geen ranked potjes gespeeld.')+'</p>';return}
  const mi=rows.findIndex(r=>r.pid===PID);const show=rows.slice(0,50);
- const row=(r,i)=>'<div class="lbrow'+(r.pid===PID?' me':'')+'"><span class="p">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</span><span>'+esc(cleanNick(r.nick))+(r.pid===PID?' <small style="display:inline">(jij)</small>':'')+(tab==='rk'?'<small>'+(+r.w||0)+' gewonnen · '+(+r.l||0)+' verloren</small>':'')+'</span><span>'+(tab==='day'?'<b>'+fmt(+r.tot||0)+' m</b>':rchip(+r.rp||0)+' <b>'+(+r.rp||0)+'</b>')+'</span></div>';
- el.innerHTML='<div class="plist">'+show.map(row).join('')+(mi>=50?'<p class="mut" style="text-align:center">…</p>'+row(rows[mi],mi):'')+'</div>'}
+ const row=(r,i)=>{const rp=+r.rp||0,ix=rankIx(rp);return'<div class="lbrow'+(r.pid===PID?' me':'')+(i<3?' t'+(i+1):'')+'"><span class="p">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</span>'+(tab==='rk'?emblem(ix,36):'<span></span>')+'<span class="n">'+esc(cleanNick(r.nick))+(r.pid===PID?' <small style="display:inline;color:var(--acc)">(jij)</small>':'')+(tab==='rk'?'<small>'+esc(RANKS[ix][1])+' · '+(+r.w||0)+' gewonnen · '+(+r.l||0)+' verloren</small>':'')+'</span><span class="sc">'+(tab==='day'?fmt(+r.tot||0)+' m':rp+'<small>punten</small>')+'</span></div>'};
+ el.innerHTML=(tab==='rk'?rankStrip(RK().rp):'')+'<div class="plist">'+show.map(row).join('')+(mi>=50?'<p class="mut" style="text-align:center">…</p>'+row(rows[mi],mi):'')+'</div>'}
 
 intro();
 }
