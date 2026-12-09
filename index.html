@@ -148,6 +148,9 @@ details.how summary{cursor:pointer;font-weight:800;padding:6px 0}
 .bestc>div{flex:1;min-width:160px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:middle;flex:none}
 .ticket{border:2px dashed var(--line);border-radius:16px;padding:14px;white-space:pre-wrap;font-weight:700;background:var(--bg)}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.strk{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px 16px;margin:10px 0;background:linear-gradient(135deg,#ff8a1e,#d6336c);color:#fff;font-weight:700}.strk .fl{font-size:34px;line-height:1}.strk b{display:block;font:700 21px/1.15 Fredoka,sans-serif}.strk small{opacity:.92}.strk .sb{height:8px;border-radius:99px;background:rgba(255,255,255,.3);margin-top:7px;overflow:hidden}.strk .sb i{display:block;height:100%;background:#fff;border-radius:99px}.strk.warn{background:linear-gradient(135deg,#7a5333,#3a2412)}
+.real .note2{font-weight:700;margin:2px 0 4px}
 .codebox{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:var(--bg);border-radius:16px;padding:14px 16px}.codebox>div:first-child{flex:0 0 auto}
 .codebox small{font-weight:800;color:var(--mut)}
 .code{font:700 46px/1 Fredoka,sans-serif;letter-spacing:.14em}
@@ -459,9 +462,27 @@ function resetScene(){S.fast=1;S.depth=0;S.x=0;S.y=Y0;S.tun=[{x:0,y:-6},{x:0,y:Y
 const panel=$('#panel'),KEY='onap-'+today;let G=null,view='home',timers=[];
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const load=()=>ls.get(KEY);
-const save=()=>{if(G.mode==='day')ls.set(KEY,{ans:G.ans,total:G.total})};
+const save=()=>{if(G.mode==='day'){ls.set(KEY,{ans:G.ans,total:G.total});sendAns()}};
 const dkey=i=>{const x=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);return'onap-'+x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};
-function stats(){let played=0,best=0,streak=0;for(let i=0;i<366;i++){const r=ls.get(dkey(i));if(r){played++;best=Math.max(best,r.total||0)}}for(let i=ls.get(KEY)?0:1;i<999&&ls.get(dkey(i));i++)streak++;return{played,best,streak}}
+function stats(){let played=0,best=0,streak=0,run=0,bs=0;for(let i=0;i<730;i++){const r=ls.get(dkey(i));if(r){played++;best=Math.max(best,r.total||0);run++;bs=Math.max(bs,run)}else run=0}for(let i=ls.get(KEY)?0:1;i<999&&ls.get(dkey(i));i++)streak++;bs=Math.max(bs,streak,+ls.get('onap-bstreak')||0);ls.set('onap-bstreak',bs);return{played,best,streak,bstreak:bs,todayDone:!!ls.get(KEY)}}
+const MS=[3,7,14,30,50,100,200,365];
+function streakHtml(st){const s=st.streak;if(!s)return'';const nx=MS.find(m=>m>s)||s+100,pv=[...MS].reverse().find(m=>m<=s)||0,hit=MS.includes(s);
+ return'<div class="strk"><span class="fl" aria-hidden="true">🔥</span><div style="flex:1"><b>'+s+' '+(s===1?'dag':'dagen')+' op rij'+(hit?' · mijlpaal! 🎉':'')+'</b><small>'+(s===1?'Kom morgen terug en bouw je reeks op':'Nog '+(nx-s)+' '+(nx-s===1?'dag':'dagen')+' tot '+nx)+' · record '+st.bstreak+'</small><div class="sb"><i style="width:'+Math.round((s-pv)/(nx-pv)*100)+'%"></i></div></div></div>'}
+function streakWarn(st){if(st.todayDone||!st.streak)return'';return'<div class="strk warn"><span class="fl" aria-hidden="true">🔥</span><div><b>Houd je reeks vast!</b><small>Speel vandaag de dagpuzzel, anders ben je je '+st.streak+' '+(st.streak===1?'dag':'dagen')+' op rij kwijt.</small></div></div>'}
+function shareRes(btn,text,el){const lab=btn.textContent;btn.onclick=async()=>{track('share_result');if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(text);btn.textContent='Gekopieerd!';setTimeout(()=>{btn.textContent=lab},2200)}catch(err){const r=document.createRange();r.selectNodeContents(el);const g=getSelection();g.removeAllRanges();g.addRange(r);btn.textContent='Geselecteerd, kopieer met Ctrl+C'}}}
+function sendAns(){const k='onap-ans-'+today;if(ls.get(k)||!PROF||typeof AUTH==='undefined'||!AUTH||!AUTH.currentUser||!G||G.ans.length<7)return;
+ fsAdd('mollion_ans',today+'_'+PID,{pid:PID,day:today,a:G.ans.map(a=>String(a.a||'').replace(/\|/g,'/').slice(0,60)).join('|')}).then(()=>ls.set(k,1)).catch(e=>{if(e&&e.message==='exists')ls.set(k,1)})}
+function loadReal(){const g=G;g.real=0;fsQuery({from:[{collectionId:'mollion_ans'}],where:{fieldFilter:{field:{fieldPath:'day'},op:'EQUAL',value:{stringValue:today}}},limit:5000})
+ .then(r=>{g.real=r.filter(x=>x.pid!==PID&&typeof x.a==='string').map(x=>x.a.split('|'))}).catch(()=>{g.real=[]}).then(()=>{if(G===g)renderReal()})}
+function renderReal(){const el=$('#real');if(!el||!G||G.revealI==null)return;const i=G.revealI,me=G.ans[i],h='<h3>Wat zeiden anderen vandaag?';
+ if(G.real===0){el.innerHTML=h+'</h3><p class="mut">Laden…</p>';return}
+ const rows=G.real||[];if(rows.length<3){el.innerHTML=h+'</h3><p class="mut">Je bent een van de eerste gravers vandaag. Hoe meer mensen spelen, hoe meer je hier ziet.</p>';return}
+ const cnt={},n=rows.length+1;rows.forEach(r=>{const a=r[i];if(a)cnt[a]=(cnt[a]||0)+1});const my=me&&me.a;if(my)cnt[my]=(cnt[my]||0)+1;
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5),mine=my?cnt[my]:0;if(my&&!top.some(e=>e[0]===my))top.push([my,mine]);
+ const pc=c=>{const v=c/n*100;return v>=10?Math.round(v)+'%':v.toFixed(1).replace('.',',')+'%'};
+ el.innerHTML=h+' · '+n+' spelers</h3>'+(my?'<p class="note2">'+(mine<=1?'Niemand anders zei vandaag <b>'+esc(my)+'</b>! 🤯':pc(mine)+' van de spelers zei ook <b>'+esc(my)+'</b>')+'</p>':'')
+  +(top.length?top.map(e=>'<div class="bar'+(e[0]===my?' me':'')+'"><i style="width:'+Math.max(4,e[1]/top[0][1]*100)+'%"></i><span>'+esc(e[0])+'</span><span>'+pc(e[1])+'</span></div>').join(''):'<p class="mut">Nog niemand gaf hier een antwoord.</p>')}
 function clearTimers(){timers.forEach(clearInterval);timers=[];if(G)clearInterval(G.tick)}
 function dots(){$('#tot').textContent=G&&G.total?'Totaal: '+fmt(G.total)+' m':'';$('#dots').innerHTML=Array.from({length:7},(_,i)=>{const a=G&&G.ans[i];const bg=a?(a.t<0?'#4a4038':TC[a.t]):'';return`<i class="${G&&i===G.i&&!a?'cur':''}" style="${bg?'background:'+bg:''}"></i>`}).join('')}
 const IC={
@@ -475,7 +496,7 @@ const tcol=t=>t<0?'#4a4038':TC[t];
 
 function intro(){clearTimers();view='home';G=null;resetScene();dots();const done=load(),st=stats();
  panel.innerHTML=`${PROF?'<div class="acct"><span>Ingelogd als <b>'+esc(NICK)+'</b></span><button class="btn ghost sm" id="acc">Account</button></div>':''}<div class="hero"><p class="kick">Puzzel #${dayNo}</p><h2 class="title">Graaf dieper dan de rest.</h2><p class="lead">Zeven vragen, 25 seconden per vraag. Hoe zeldzamer je antwoord, hoe dieper je mol de polder in graaft.</p></div>
- ${liveHtml()}<div class="stats"><div><b>${st.streak}</b><span>${st.streak===1?'dag':'dagen'} op rij</span></div><div><b>${fmt(st.best)} m</b><span>beste dag</span></div><div><b>${st.played}</b><span>gespeeld</span></div></div>
+ ${liveHtml()}<div class="stats"><div><b>🔥 ${st.streak}</b><span>${st.streak===1?'dag':'dagen'} op rij · record ${st.bstreak}</span></div><div><b>${fmt(st.best)} m</b><span>beste dag</span></div><div><b>${st.played}</b><span>gespeeld</span></div></div>${streakWarn(st)}
  <button class="mode main" id="go"><span class="mi">${IC.dig}</span><span><b>${done?'Je uitslag van vandaag':'Speel de dagpuzzel'}</b><small>${done?fmt(done.total)+' m gegraven · morgen een nieuwe':'Iedereen krijgt vandaag dezelfde vragen'}</small></span><i aria-hidden="true">›</i></button>
  <button class="mode" id="on"><span class="mi on">${IC.ppl}</span><span><b>Online spelen</b><small>Maak een lobby of speel mee met vrienden</small></span><i aria-hidden="true">›</i></button>
  <button class="mode" id="rk"><span class="mi rk">${emblem(rankIx(RK().rp),40,DIVS[divIx(RK().rp)].d)}</span><span><b>Willekeurige tegenstander</b><small>Ranked 1 tegen 1 · ${rname(RK().rp)} · ${RK().rp} punten</small></span><i aria-hidden="true">›</i></button>
@@ -486,7 +507,7 @@ function intro(){clearTimers();view='home';G=null;resetScene();dots();const done
  $('#on').onclick=()=>{ac();onlineHome()};$('#rk').onclick=()=>{ac();queueStart()};$('#lb').onclick=()=>{ac();lbView('day')};$('#pr').onclick=()=>start('practice');if($('#acc'))$('#acc').onclick=()=>{ac();accountView()}}
 
 function track(n,p){try{if(window.gtag)gtag('event',n,p||{})}catch(e){}}
-function start(mode,seed){ac();track('game_start',{mode});clearTimers();resetScene();G={qs:pick(seed!=null?seed:mode==='day'?hashStr(today):Math.random()*1e9|0),i:0,ans:[],total:0,mode};view='game';dots();ask()}
+function start(mode,seed){ac();track('game_start',{mode});clearTimers();resetScene();G={qs:pick(seed!=null?seed:mode==='day'?hashStr(today):Math.random()*1e9|0),i:0,ans:[],total:0,mode};if(mode==='day')loadReal();view='game';dots();ask()}
 
 function ask(){const p=P[G.qs[G.i]];resetScene();dots();
  panel.innerHTML=`<p class="kick">Vraag ${G.i+1} van 7${G.mode==='practice'?' · oefenronde':G.mode==='online'?' · lobby '+esc(ON?ON.code:''):''}</p><h2 class="q">${esc(p.q)}</h2><div class="timer" id="tm"><b></b></div>
@@ -509,10 +530,10 @@ function finish(m,timeout){clearInterval(G.tick);const p=P[G.qs[G.i]];let rec;
  ${m?`<div><span class="badge" style="background:${TC[rec.t]}">${TN[rec.t]}</span></div><div class="big">+<span id="cnt">0</span> m</div><p><b>${esc(m.name)}</b>: ${fmtPct(m.pct)} van de spelers gaf dit antwoord.</p>`
     :`<div><span class="badge" style="background:#5a4a3c">${timeout?'Tijd op!':'Overgeslagen'}</span></div><div class="big">+0 m</div><p class="mut">De mol stoot zijn neus. Geen meters deze keer.</p>`}
  ${G.mode==='online'?'<div class="bars" id="lobans"></div>':''}
- <div class="bars"><h3>Meest gegeven</h3>${bars}</div>
+ <div class="bars"><h3>Meest gegeven</h3>${bars}</div>${G.mode==='day'?'<div class="bars real" id="real"></div>':''}
  ${deep?`<p class="mut">Diep antwoord dat je had kunnen geven: <b>${esc(deep.name)}</b> (${fmtPct(deep.pct)})</p>`:''}
  <button class="btn" id="nx" disabled>${lastQ?'Bekijk je uitslag':'Volgende vraag'}</button>${G.mode==='online'?'<div class="live" id="live"></div>':''}`;
- renderLobAns(G.revealI);renderLive();
+ renderLobAns(G.revealI);renderLive();renderReal();
  const nx=$('#nx');nx.onclick=()=>{G.i++;if(G.i<7)ask();else{save();G.mode==='online'?onlineEnd():end()}};
  const ready=()=>{nx.disabled=false;nx.focus({preventScroll:true})};
  if(m){const cnt=$('#cnt'),from=S.depth;digTo(rec.pts,rec.t,ready);const up=()=>{if(!cnt.isConnected)return;cnt.textContent=fmt(Math.max(0,S.depth-from));if(S.dig)requestAnimationFrame(up);else cnt.textContent=fmt(rec.pts)};up()}
@@ -533,18 +554,18 @@ async function shareLink(btn,url,title,text){const old=btn.innerHTML;const done=
  document.getElementById('shr').onclick=e=>shareLink(e.currentTarget,SITE,'Mollion','Speel Mollion: hoe zeldzamer je antwoord, hoe dieper je mol graaft!')})();
 function countUp(el,v){const t0=performance.now();const up=()=>{if(!el.isConnected)return;const p=RM?1:Math.min(1,(performance.now()-t0)/1300);el.textContent=fmt(v*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(up)};up()}
 
-function end(){clearTimers();view='end';dots();track('game_end',{mode:G.mode,score:Math.round(G.total)});const d=G.total,ans=G.ans,best=ans.filter(a=>a.a).sort((a,b)=>b.pts-a.pts)[0],Ld=L[li(best?best.pts:0)];
+function end(){clearTimers();view='end';const st=stats();dots();track('game_end',{mode:G.mode,score:Math.round(G.total)});const d=G.total,ans=G.ans,best=ans.filter(a=>a.a).sort((a,b)=>b.pts-a.pts)[0],Ld=L[li(best?best.pts:0)];
  const lab=G.mode==='practice'?'Oefenronde':'Puzzel #'+dayNo;
  const rare=ans.filter(a=>a.t>=2).length,hit=ans.filter(a=>a.a).length,mol=ans.filter(a=>a.t===4).length;
- const share=`Mollion ${G.mode==='practice'?'oefenronde':'#'+dayNo}\n${ans.map(a=>a.t<0?'⬛':TE[a.t]).join('')}\n${fmt(d)} m gegraven${mol?`\n💎 ${mol}× One in a Mollion`:''}`;
+ const share=`Mollion ${G.mode==='practice'?'oefenronde':'#'+dayNo}\n${ans.map(a=>a.t<0?'⬛':TE[a.t]).join('')}\n${fmt(d)} m gegraven${mol?`\n💎 ${mol}× One in a Mollion`:''}${G.mode==='day'&&st.streak>1?'\n🔥 '+st.streak+' dagen op rij':''}\nmollion.nl`;
  panel.innerHTML=`<div class="rescard" style="--a:${Ld.c[0]};--b:${Ld.c[1]}"><p class="kick2">${lab} · uitslag</p><div class="total"><span id="tc">0</span> m</div><p>gegraven in zeven duiken</p>${divesHtml(ans)}</div>
  ${best?`<div class="bestc"><span class="badge" style="background:${TC[best.t]}">${TN[best.t]}</span><div><b>${esc(best.a)}</b><div class="mut">Diepste duik: ${fmt(best.pts)} m, tot in de laag ${Ld.n}</div></div></div>`:'<p class="mut">De mol kwam deze keer niet onder de grond.</p>'}
  <div class="kpis"><div><b>${hit}/7</b><span>goed</span></div><div><b>${rare}</b><span>zeldzaam of beter</span></div><div><b>${mol}</b><span>One in a Mollion</span></div></div>
  <table class="res">${ans.map(a=>`<tr><td><span class="dot" style="background:${tcol(a.t)}"></span>${esc(qShort(a.q))}</td><td>${a.a?esc(a.a):'<span class="mut">geen</span>'}</td><td class="n">${a.a?fmtPct(a.pct):''}</td><td class="n"><b>${fmt(a.pts)} m</b></td></tr>`).join('')}</table>
- ${G.mode==='day'?'<div id="lbx"></div>':''}<div class="ticket" id="sh">${esc(share)}</div>
- <div class="btns"><button class="btn" id="cp">Kopieer uitslag</button>${G.mode==='practice'?'<button class="btn ghost" id="pr">Nog een oefenronde</button>':''}<button class="btn ghost" id="hm">Menu</button></div>
+ ${G.mode==='day'?streakHtml(st)+'<div id="lbx"></div>':''}<div class="ticket" id="sh">${esc(share)}</div>
+ <div class="btns"><button class="btn" id="cp">Deel uitslag</button><a class="btn ghost" id="wa" target="_blank" rel="noopener">WhatsApp</a>${G.mode==='practice'?'<button class="btn ghost" id="pr">Nog een oefenronde</button>':''}<button class="btn ghost" id="hm">Menu</button></div>
  ${G.mode==='day'?'<p class="mut" id="cd"></p>':''}`;
- countUp($('#tc'),d);copyBtn($('#cp'),share,$('#sh'));
+ countUp($('#tc'),d);shareRes($('#cp'),share,$('#sh'));$('#wa').href='https://wa.me/?text='+encodeURIComponent(share);
  if($('#pr'))$('#pr').onclick=()=>start('practice');$('#hm').onclick=intro;lbBox();
  if(G.mode==='day'){const cdEl=$('#cd');const tick=()=>{const n=new Date(),mid=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.floor((mid-n)/1000));cdEl.textContent=`Nieuwe puzzel over ${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`};tick();timers.push(setInterval(tick,1000))}}
 
